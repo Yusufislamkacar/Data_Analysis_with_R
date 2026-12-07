@@ -1,0 +1,340 @@
+---
+title: "CEN305 – Data Analysis | Week 3 Practice Session"
+subtitle: "R Objects, Functions, and Notation"
+author: "Student Name: ____________________  |  Student ID: __________"
+date: "`r format(Sys.Date(), '%d %B %Y')`"
+output:
+  html_document:
+    toc: true
+    toc_float: true
+    df_print: default
+---
+
+```{r setup, include=FALSE}
+# Keeps the document knitting even if one of your chunks has an error,
+# so you can see the error message next to your code.
+knitr::opts_chunk$set(echo = TRUE, error = TRUE)
+```
+
+**Duration:** 30 minutes
+**Format:** Individual work in RStudio.
+
+## How to use this document
+
+- Write your code **inside the grey code chunks** below each question, under the `# Your code here` line.
+- Run a single chunk with the green ▶ button at the top-right of the chunk (or **Ctrl + Shift + Enter** / **Cmd + Shift + Enter**). The output appears directly under the chunk.
+- Run one line at a time with **Ctrl + Enter** / **Cmd + Enter**.
+- Chunks build on each other. If something says "object not found", run the earlier chunks first (**Run ▾ → Run All Chunks Above**).
+- For **Predict** questions, write your prediction on the `# Prediction:` line *before* running the code.
+- For written questions, type your answer on the `# Answer:` line.
+- When you finish, click **Knit** to produce an HTML file with all your code and output. Save the file as `week3_practice_<yourname>.Rmd`.
+
+---
+
+# Part A – Atomic Vectors and Types (5 min)
+
+**A1.** Create an object named `scores` that holds the following exam scores: 72, 85, 90, 64, 78. Check what type of data R stored.
+
+```{r a1}
+scores <- c(72, 85, 90, 64, 78)
+typeof(scores)
+```
+
+**A2.** Create an object named `ids` holding the student IDs 101, 102, 103, 104, 105. Make sure R stores them as **integers**, not doubles. Verify the type.
+
+> *Hint:* There is more than one way to do this. One way uses a special letter after each number.
+
+```{r a2}
+ids <- c(101L, 102L, 103L, 104L, 105L)
+typeof(ids)
+```
+
+**A3.** Create two objects:
+
+- `passed` storing the Boolean values TRUE, TRUE, TRUE, FALSE, TRUE
+- `passed_txt` storing the same five words, but as **text**
+
+Check the type of each. How do they look different in the Environment pane?
+
+```{r a3}
+passed <- c(TRUE, TRUE, TRUE, FALSE, TRUE)
+passed_txt <- c("TRUE", "TRUE", "TRUE", "FALSE", "TRUE")
+```
+
+**A4. Predict:** An atomic vector can store only one type of data. What will R produce if you combine the number 1, the word `"two"`, and the logical value TRUE into a single vector? What type will it be? Run it and check.
+
+```{r a4}
+a <- c(1, "two", TRUE)
+typeof(a)
+
+```
+
+---
+
+# Part B – Attributes (5 min)
+
+**B1.** Attach the names `"Ali"`, `"Ayşe"`, `"Can"`, `"Deniz"`, `"Elif"` to `scores`. Print `scores`, then inspect all of its attributes. Finally, remove the names again.
+
+```{r b1}
+names(scores) <- c("Ali", "Ayse", "Can", "Deniz", "Elif")
+scores
+attributes(scores)
+
+```
+
+**B2.** Create an object named `temps` containing these 12 monthly temperatures:
+`14, 16, 19, 22, 25, 27, 26, 23, 20, 17, 15, 13`
+
+1. Check its type and class.
+2. Change its dimensions so it has **3 rows and 4 columns**. Print it.
+3. Check its type and class again. What changed and what stayed the same?
+
+```{r b2}
+temps <- c(14, 16, 19, 22, 25, 27, 26, 23, 20, 17, 15, 13)
+typeof(temps)
+class(temps)
+
+dim(temps) <- c(3,4)
+class(temps)
+typeof(temps)
+```
+
+**B3.** Create a **factor** named `level` with six entries and three levels:
+`"beginner", "advanced", "intermediate", "beginner", "advanced", "intermediate"`
+
+1. Check its type. Is it what you expected?
+2. Inspect its attributes.
+3. Remove its class and look at what R is really storing. What do the numbers correspond to?
+
+```{r b3}
+level <- factor(c("beginner", "advanced", "intermediate", "beginner", "advanced", "intermediate"))
+attributes(level)
+unclass(level)
+```
+
+**B4.** Store the current date and time in an object named `now`. Check its type and its class, then look at the underlying value without its class. What do you think this large number represents?
+
+```{r b4}
+now <- Sys.time()
+typeof(now)
+class(now)
+unclass(now)
+```
+
+---
+
+# Part C – Matrices, Arrays, and Coercion (5 min)
+
+**C1.** Using the numbers 1 to 12, create two matrices with 3 rows:
+
+- `mat_col`, filled column by column (R's default)
+- `mat_row`, filled row by row
+
+In which row and column does the number **5** appear in each matrix?
+
+```{r c1}
+mx <- matrix(1:12, nrow = 3, byrow = TRUE)
+mx
+mx <- matrix(1:12, nrow = 3)
+mx
+```
+
+**C2.** Using the numbers 1 to 12, create a 3-dimensional array named `arr` with **2 rows, 3 columns, and 2 layers**. Print it. By looking at the output, which value sits in row 2, column 3 of layer 2?
+
+```{r c2}
+multiDimensionalArr <- array(1:12, dim = c(2, 3, 2))
+multiDimensionalArr
+
+```
+
+**C3.** Coercion:
+
+1. Create `scores_chr`, the character version of `scores`.
+2. **Predict:** what do you get if you convert the numbers 0, 1, and 5 to logical values? Run it and check.
+3. Convert `passed` to numbers. Then use that result to find out **how many students passed**.
+
+> *Hint:* Once TRUE/FALSE become numbers, adding them up counts the TRUEs.
+
+```{r c3}
+scores_chr <- as.character(scores)
+scores_chr
+numberToLogi <- as.logical(c(0, 1, 5))
+numberToLogi
+passes_num <- as.numeric(passed)
+passes_num
+```
+
+---
+
+# Part D – Lists and Data Frames (5 min)
+
+**D1.** Create a list named `my_list` that contains:
+
+- the `scores` vector
+- a 2×2 matrix of the numbers 1 to 4
+- the text `"CEN305"`
+- another list containing TRUE and FALSE
+
+Print it. How does R show you that the fourth element is itself a list?
+
+```{r d1}
+my_list <- list(scores, matrix(1:4, nrow = 2), "CEN305", c(TRUE, FALSE))
+my_list
+```
+
+**D2.** Create a data frame named `students` that looks like this:
+
+| name  | dept | score | passed |
+|-------|------|-------|--------|
+| Ali   | CEN  | 72    | TRUE   |
+| Ayşe  | EEE  | 85    | TRUE   |
+| Can   | CEN  | 90    | TRUE   |
+| Deniz | ME   | 64    | FALSE  |
+| Elif  | CEN  | 78    | TRUE   |
+
+Then check its **type**, its **class**, and its **structure**.
+
+**Question:** Why does R report the type of a data frame as it does? (Think about the "Comparing Data Types" slide.)
+
+```{r d2}
+students <- data.frame(
+  name = c("Ali", "Ayse", "Can", "Deniz", "Elif"),
+  dept = c("CEN", "EEE", "CEN", "ME", "CEN"),
+  score = c(72, 85, 90 , 64, 78),
+  passed = c(TRUE, TRUE, TRUE, FALSE, TRUE)
+)
+typeof(students)
+class(students)
+str(students)
+##typeof(students) returns "list" because under the hood in R, a data frame is implemented as a special list of equal-length vectors (where each column is a vector that can hold a different data type), while class(students) returns "data.frame" to give it tabular behavior.##
+```
+
+---
+
+# Part E – Element-wise Execution and Functions (5 min)
+
+**E1.** Every student receives 5 bonus points. Compute the new scores in one line, without typing each score.
+
+```{r e1}
+students$score = students$score +5
+students$score
+```
+
+**E2. Predict:** What happens if you multiply `scores` (5 values) by the vector `c(1, 0.5)` (2 values)? Write down the five results you expect, then run it. Does R say anything else?
+
+```{r e2}
+new_scores <- students$score * c(1,0.5)
+new_scores
+```
+
+**E3.** Create two matrices:
+
+```
+A = | 1  2 |        B = | 5  6 |
+    | 3  4 |            | 7  8 |
+```
+
+1. Compute their **element-wise** product.
+2. Compute their **matrix (inner)** product.
+3. Verify the top-left value of the inner product by hand in a comment.
+4. **Predict:** the outer product of A and B — how many dimensions will it have, and how many values in total? Check your answer.
+
+```{r e3}
+A = matrix(1:4, nrow = 2, byrow = TRUE)
+B = matrix(5:8, nrow = 2, byrow = TRUE)
+A * B
+A %*% B
+dim(A %o% B)
+length(A %o% B)
+```
+
+**E4.** Write a function named `roll_n` that:
+
+- takes one argument, `n`
+- rolls a regular six-sided die `n` times (a number may come up more than once)
+- prints the individual rolls
+- returns the total
+
+Call it to roll 3 dice, then 10 dice.
+
+```{r e4}
+rool_n <- function(n){
+  rolls <- sample(1:6, size = n, replace = TRUE)
+  print(rolls)
+  sum(rolls)
+}
+rool_n(3)
+rool_n(10)
+```
+
+**E5.** Write a function named `pick_two` that takes a vector `x` and randomly chooses **two different** elements from it. Call it on the `name` column of `students` to choose two students to present.
+
+**Question:** What setting did you change compared to `roll_n`, and why?
+
+```{r e5}
+pick_two <- function(x){
+  present_student <- sample(students$name, size = x, replace = FALSE)
+  present_student
+}
+pick_two(2)
+```
+
+---
+
+# Part F – R Notation: Selecting Values (5 min)
+
+Use the `students` data frame for all questions below. Write **one line of code** for each.
+
+**F1.** Return the value in row 3, column 2.
+
+```{r f1}
+students[3,2]
+```
+
+**F2.** Return the `name` and `score` columns for the first three students, using **positions** only.
+
+```{r f2}
+students[1:3, c('name', 'score')]
+```
+
+**F3.** Return every student **except** the 2nd and 4th, with all columns.
+
+> *Hint:* Leaving an index empty means "everything".
+
+```{r f3}
+students[-c(2, 4),]
+```
+
+**F4.** Return the `name` and `passed` columns for all students, using **column names**.
+
+```{r f4}
+students[ ,c("name", "passed")]
+```
+
+**F5.** Return the `score` column as a vector using the shortcut symbol shown in class.
+
+```{r f5}
+students$score
+```
+
+**F6.** Using **only TRUE/FALSE values** as indexes, return rows 2 and 5 and the first two columns.
+
+```{r f6}
+students[c(FALSE, TRUE, FALSE, FALSE, TRUE), c(TRUE, TRUE, FALSE, FALSE)]
+```
+
+**F7. Challenge:** Return only the students who **passed**, without typing any row numbers.
+
+> *Hint:* The `passed` column is already a vector of TRUEs and FALSEs.
+
+```{r f7}
+students[students$passed, ]
+```
+
+---
+
+## Before you leave
+
+1. Make sure every **Predict** and **Answer** line is filled in.
+2. Click **Knit** and check that the HTML file shows your code and output for every question.
+3. Save both the `.Rmd` and the knitted `.html` file.

@@ -1,0 +1,329 @@
+---
+title: "CEN305 – Data Analysis | Week 4 Practice Session"
+subtitle: "Data Frames, R Packages, Tibbles, and dplyr Basics"
+author: "Student Name: ____________________  |  Student ID: __________"
+date: "`r format(Sys.Date(), '%d %B %Y')`"
+output:
+  html_document:
+    toc: true
+    toc_float: true
+    df_print: default
+---
+
+```{r setup, include=FALSE}
+# Keeps the document knitting even if one of your chunks has an error,
+# so you can see the error message next to your code.
+knitr::opts_chunk$set(echo = TRUE, error = TRUE)
+```
+
+**Duration:** 30 minutes
+**Format:** Individual work in RStudio.
+
+## How to use this document
+
+- Write your code **inside the grey code chunks** below each question, under the `# Your code here` line.
+- Run a single chunk with the green ▶ button at the top-right of the chunk (or **Ctrl + Shift + Enter** / **Cmd + Shift + Enter**). The output appears directly under the chunk.
+- Chunks build on each other. If something says "object not found" or "could not find function", run the earlier chunks first (**Run ▾ → Run All Chunks Above**).
+- For **Predict** questions, write your prediction on the `# Prediction:` line *before* running the code.
+- For written questions, type your answer on the `# Answer:` line.
+- Do **not** use pipes yet. If a task needs more than one step, save the intermediate result in an object, or put one step inside another.
+- When you finish, click **Knit**. Save the file as `week4_practice_<yourname>.Rmd`.
+
+---
+
+# Part A – Data Frame Basics with `mtcars` (5 min)
+
+**A1.** Make a copy of the built-in `mtcars` dataset and name it `cars_df`. Then open the dataset's help page and find out:
+
+- what the values 0 and 1 mean in the `am` column
+- the unit of the `wt` column
+
+```{r a1}
+cars_df <- mtcars
+?mtcars
+#0 = automatic, 1 = manual
+#Weight (1000 lbs)
+```
+
+**A2.** Produce descriptive statistics (minimum, quartiles, median, mean, maximum) for every column of `cars_df` with **a single command**.
+
+- What is the mean fuel consumption (`mpg`)?
+- Which column has the **highest median**?
+
+```{r a2}
+summary(cars_df)
+#mean: 20.09
+#highest median: 196.3
+```
+
+**A3.** Find the number of rows, the number of columns, and both numbers at once (three separate commands).
+
+**Predict:** A fourth command, the one that tells you how many elements a vector has, can also be used on a data frame. Will it return 32 or 11? Why?
+
+```{r a3}
+nrow(cars_df)
+ncol(cars_df)
+dim(cars_df)
+length(cars_df)
+
+```
+
+**A4.** Access the horsepower (`hp`, the 4th column) in three ways:
+
+1. as a **one-column data frame**
+2. as a **vector**, using row and column positions
+3. as a **vector**, using double brackets
+
+Check the class of each result.
+
+```{r a4}
+class(cars_df[4])
+class(cars_df[, 4])
+class(cars_df[[4]])
+```
+
+**A5.** The row names of `cars_df` are car models. Return the full row for the **Toyota Corolla**, and then only its `mpg` value.
+
+> *Hint:* You can index rows by name, just like columns.
+
+```{r a5}
+cars_df["Toyota Corolla", ]
+cars_df["Toyota Corolla", "mpg"]
+```
+
+---
+
+# Part B – R Packages and Help Pages (4 min)
+
+**B1.** The chunk below is set **not to run** when you knit (`eval=FALSE`), because a package only needs to be installed once. Write the commands that install the **tidyverse** and **nycflights13** packages. Run them in the Console only if they are not installed on your computer yet.
+
+```{r b1-install, eval=FALSE}
+install.packages("tidyverse")
+install.packages("nycflights13")
+
+```
+
+**B2.** Now load both packages so you can use them in this session. Then list all packages installed in your R library.
+
+> *Hint:* Load the packages one at a time.
+
+```{r b2}
+library(tidyverse)
+library(nycflights13)
+library()
+```
+
+**B3.** You want the **standard deviation** of `mpg`, but you don't know the name of the function. Search the help pages **by keyword** to find it, then use it on the `mpg` column.
+
+```{r b3}
+??"standard deviation"
+sd(cars_df$mpg)
+```
+
+**B4.** Unload the **nycflights13** package and then try to print the `flights` dataset. What happens? Load the package again and confirm `flights` is back.
+
+```{r b4}
+detach("package:nycflights13", unload = TRUE)
+flights
+
+library(nycflights13)
+dim(flights)
+```
+
+---
+
+# Part C – Tibbles (7 min)
+
+**C1.** Create a tibble named `courses` with these columns:
+
+- `code`: `"CEN301"`, `"CEN303"`, `"CEN305"`, `"CEN307"`
+- `credits`: 3, 4, 3, 2
+- `hours`: the total class hours over a 14-week semester, calculated **from `credits`** inside the same command (credits × 14)
+
+```{r c1}
+courses <- tibble(
+  code = c("CEN301", "CEN303", "CEN305", "CEN307"),
+  credit = c(3, 4, 3, 2),
+  hours = credit * 14
+)
+
+```
+
+**C2.** Create a tibble named `team` with two columns:
+
+- `member`: `"Ali"`, `"Ayşe"`, `"Can"`
+- `quiz_scores`: Ali has scores 70, 80; Ayşe has 90, 85, 95; Can has 60
+
+Print it. How does a tibble show a column whose cells hold vectors of different lengths?
+
+> *Hint:* A regular column can hold only one value per row. You need a column type that can hold whole objects.
+
+```{r c2}
+team <- tibble(
+  member = c("Ali", "Ayse", "Can"),
+  quiz_scores = list(
+    c(70, 80),
+    c(90, 85, 95),
+    60
+  )
+)
+team
+team$quiz_scores
+
+# Answer:
+```
+
+**C3.** Convert `cars_df` to a tibble named `cars_tbl` and print both.
+
+1. How many rows does each one print? What extra information does the tibble show above the columns?
+2. What happened to the car model names?
+3. Fix it: create `cars_tbl` again so that the model names are kept as a **first column** named `model`.
+
+```{r c3}
+cars_tbl <- as_tibble(cars_df)
+cars_tbl
+
+models <- rownames(cars_df)
+cars_tbl <- as_tibble(cbind(model = models, cars_df))
+cars_tbl
+```
+
+**C4. Predict:** You select the first column of `cars_df` and of `cars_tbl` with single brackets and **an empty row index** (the "row, column" form). What class will each result have?
+
+```{r c4}
+class(cars_df[, 1])
+class(cars_tbl[, 1])
+
+```
+
+**C5. Predict:** There is no column called `cy` in either object, only `cyl`. What happens if you ask for `cy` with the dollar sign on `cars_df`? On `cars_tbl`?
+
+```{r c5}
+cars_df$cy
+cars_tbl$cy
+#partial matching is  
+```
+
+**C6. Predict:** Which of these three commands will work and which will fail? Run each one and check.
+
+1. a tibble with `x` = 1 to 6 and `y` = 0
+2. a tibble with `x` = 1 to 6 and `y` = 1, 2
+3. a **data frame** with `x` = 1 to 6 and `y` = 1, 2
+
+```{r c6}
+a <- tibble(x = 1:6, y = 0)#work
+a <- tibble(x = 1:6, y = c(1, 2))#fail  
+a <- data.frame(x = 1:6,y = c(1,2))#work
+```
+
+---
+
+# Part D – The `flights` Dataset (5 min)
+
+**D1.** Print `flights`. Without counting by hand, answer from the printout:
+
+- How many rows and columns does it have?
+- Which column is a **date-time**? Which columns hold **text**?
+
+```{r d1}
+flights
+dim(flights)# row: 336776, col: 19
+
+```
+
+**D2.** The **nycflights13** package contains five datasets. Find the number of rows in each one. Which dataset is the smallest?
+
+```{r d2}
+data(package = "nycflights13")
+nrow(airlines)#The smallest
+nrow(airports)
+nrow(flights)
+nrow(planes)
+nrow(weather)
+
+```
+
+**D3.** Open the help page of `flights`. In what unit is `dep_delay` measured, and what does a **negative** `dep_delay` mean?
+
+```{r d3}
+?flights#Departure and arrival delays, in minutes. Negative times represent early departures/arrivals.
+```
+
+---
+
+# Part E – dplyr Basics (6 min)
+
+Use the five main dplyr verbs from the lecture. Each question needs only one or two of them. Remember: **no pipes** this week.
+
+**E1.** Keep only the flights that departed on **1 January**. How many are there?
+
+```{r e1}
+jan1 <- filter(flights, month == 1,  day == 1)
+nrow(jan1)
+```
+
+**E2.** Create `flights_small`, which keeps only these columns of `flights`: `year`, `month`, `day`, `carrier`, `distance`, `air_time`, `dep_delay`, `arr_delay`.
+
+```{r e2}
+flights_small <- select(flights, year, month, day, carrier, distance, air_time, dep_delay, arr_delay) 
+flights_small
+```
+
+**E3.** Add two new columns to `flights_small`:
+
+- `gain`: the time made up in the air (departure delay minus arrival delay)
+- `speed`: the average speed in miles per hour (`distance` is in miles, `air_time` is in minutes)
+
+```{r e3}
+flights_small <- mutate(flights_small, gain = dep_delay - arr_delay, speed = distance / (air_time *60))
+
+```
+
+**E4.** Find the flights from **JFK** to **LAX** and sort them so the **most delayed departure comes first**. On which date did the most delayed one leave, and how late was it?
+
+> *Hint:* Sorting is ascending by default. There is a helper that reverses the order of a column.
+
+```{r e4}
+most_delayed <- filter(flights, origin == "JFK", dest == "LAX")
+arrange(most_delayed, desc(dep_delay))
+select(arrange(most_delayed, desc(dep_delay)), month, day, carrier, flight, dep_delay)
+```
+
+**E5.** Calculate the **average departure delay** across all flights as a single number.
+
+> *Hint:* Cancelled flights have missing delays. Look at the help page of the averaging function for an argument that skips them.
+
+```{r e5}
+summary(flights)#12.64
+summarize(flights, avg_dep_delay = mean(dep_delay, na.rm = TRUE))
+```
+
+---
+
+# Part F – Challenge: Write a Function (3 min)
+
+**F1.** In class you wrote `grade_checker()`. Now write a function named `carrier_report` that takes a dataset and a carrier code (for example `"AA"`), and returns a **one-row result** with:
+
+- `n_flights`: how many flights that carrier operated
+- `avg_arr_delay`: its average arrival delay
+
+Test it with `"AA"` (American Airlines) and `"HA"` (Hawaiian Airlines). Which carrier arrived earlier than scheduled on average?
+
+```{r f1}
+carrier_report <- function(data_set, carrier_code){
+  carrier_flights <- filter(data_set, carrier == carrier_code)
+  summarize(carrier_flights, 
+            n_flights = n(),
+            avg_arr_delay = mean(arr_delay, na.rm = TRUE))
+}
+carrier_report(flights, "HA")
+carrier_report(flights, "AA")
+```
+
+---
+
+## Before you leave
+
+1. Make sure every **Predict** and **Answer** line is filled in.
+2. Click **Knit** and check that the HTML file shows your code and output for every question.
+3. Save both the `.Rmd` and the knitted `.html` file.
