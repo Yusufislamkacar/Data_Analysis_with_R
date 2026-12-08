@@ -1,0 +1,411 @@
+---
+title: "CEN305 – Data Analysis | Week 5 Practice Session"
+subtitle: "Data Transformation, Pipes, Missing Values, and Summaries"
+author: "Student Name: ____________________  |  Student ID: __________"
+date: "`r format(Sys.Date(), '%d %B %Y')`"
+output:
+  html_document:
+    toc: true
+    toc_float: true
+    df_print: default
+---
+
+```{r setup, include=FALSE}
+# Keeps the document knitting even if one of your chunks has an error,
+# so you can see the error message next to your code.
+knitr::opts_chunk$set(echo = TRUE, error = TRUE)
+```
+
+**Duration:** 30 minutes
+**Format:** Individual work in RStudio.
+
+## How to use this document
+
+- Write your code **inside the grey code chunks** below each question, under the `# Your code here` line.
+- Run a single chunk with the green ▶ button at the top-right of the chunk (or **Ctrl + Shift + Enter** / **Cmd + Shift + Enter**). The output appears directly under the chunk.
+- Chunks build on each other. If something says "object not found", run the earlier chunks first (**Run ▾ → Run All Chunks Above**).
+- For **Predict** questions, write your prediction on the `# Prediction:` line *before* running the code.
+- For written questions, type your answer on the `# Answer:` line.
+- You may use the **pipe** in any part. Part D practises it directly.
+- When you finish, click **Knit**. Save the file as `week5_practice_<yourname>.Rmd`.
+
+Run this chunk first. It loads the packages for the whole session.
+
+```{r packages, message=FALSE}
+library(tidyverse)
+library(nycflights13)
+```
+
+---
+
+# Part A – Rows (6 min)
+
+**A1.** Keep the **summer** flights (June, July, and August) that departed from **LGA**. How many are there?
+
+> *Hint:* Instead of chaining several "or" conditions for the months, there is a shorter way to check whether a value is one of a list of values.
+
+```{r a1}
+flights %>% 
+  filter(origin == "LGA", month %in% c(6,7,8)) %>% 
+  summarise(n = n())
+  
+```
+
+**A2. Predict:** A classmate wants only the flights from **November or December** and writes:
+
+```r
+filter(flights, month == 11 | 12)
+```
+
+How many rows will this return? Run it, then write the correct version and compare the number of rows.
+
+> *Hint:* Remember from Week 3 what R does when it turns a number like 12 into TRUE or FALSE.
+
+```{r a2}
+#onth == 11 | 12 ifadesi herzeman true doner
+filter(flights, month == 11 | month == 12)#olmaliydi
+
+```
+
+**A3.** Sort the flights so that they are in **alphabetical order of origin airport**, and within each origin the **largest arrival delay comes first**. Which flight (carrier, flight number, destination) is in the first row, and how late did it arrive?
+
+```{r a3}
+flights %>%
+  arrange(origin, desc(arr_delay)) %>%
+  select(origin, carrier, flight, dest, month, day, arr_delay)
+```
+
+**A4.**
+
+1. How many unique **carrier–origin** combinations are there in `flights`?
+2. How many different **destinations** can you fly to from **LGA**?
+
+```{r a4}
+flights %>% 
+distinct(carrier, origin)
+flights %>% 
+  filter(origin == "LGA") %>% 
+  distinct(dest)
+```
+
+---
+
+# Part B – Columns (4 min)
+
+**B1.** In a **single command**, add these three columns to `flights`:
+
+- `total_delay`: departure delay plus arrival delay
+- `air_hours`: air time converted to hours
+- `delay_per_hour`: `total_delay` divided by `air_hours`
+
+Keep **only the columns used in or created by** the calculation, so you can check your formula.
+
+> *Hint:* A new column can use another new column created earlier in the same command.
+
+```{r b1}
+mutate(flights, 
+       total_delay = dep_delay + arr_delay,
+       air_hours = air_time / 60,
+       delay_per_hour = total_delay / air_hours,
+       .keep = "used"
+       )
+
+
+```
+
+**B2.** Write three separate commands that return:
+
+1. all the columns from `dep_time` to `arr_delay` (without typing each name)
+2. every column **except** `year`, `month`, and `day`
+3. only the **numeric** columns
+
+How many columns does each result have?
+
+```{r b2}
+select(flights, dep_time:arr_delay)
+select(flights, -(year | month | day))
+select(flights, where(is.numeric))
+```
+
+**B3.** Starting from `flights`:
+
+1. Change `dep_delay` to `departure_delay` and `arr_delay` to `arrival_delay`, keeping all the other columns.
+2. Move `carrier` and `flight` to the **front** of the dataset.
+3. Move `time_hour` so it sits **right after** `day`.
+
+Save the final result as `flights_tidy` and check its column names.
+
+```{r b3}
+flights_tidy <- flights %>% 
+  rename(departure_delay = dep_delay, arrival_delay = arr_delay) %>% 
+  relocate(carrier, flight) %>% 
+  relocate(time_hour, .after = day)
+
+names(flights_tidy)
+```
+
+---
+
+# Part C – Groups (5 min)
+
+**C1.** Group `flights` in three different ways and find how many groups each one has:
+
+1. by origin
+2. by carrier
+3. by origin **and** carrier
+
+Then check the class of the first grouped object. Remove its grouping and check the class again. What changed?
+
+```{r c1}
+by_origin  <- group_by(flights, origin)#3
+by_carrier <- group_by(flights, carrier)#16
+by_both    <- group_by(flights, origin, carrier)#35
+
+n_groups(by_carrier)#kac grup oldugunu bu sekilde de bulabiliriz.
+class(by_origin)
+class(ungroup(by_origin))
+
+```
+
+**C2.** For **each month**, calculate the number of flights and the average arrival delay. Which month had the **worst** average arrival delay, and which one had a **negative** average? What does a negative average mean?
+
+```{r c2}
+flights %>% 
+  group_by(month) %>% 
+  summarise(n = n(), 
+            avg_arr_delay = mean(arr_delay, na.rm = TRUE))#negatif ortalama, tahminden daha hizli varis yapan ucaklarin cok oldugunu belirtir
+```
+
+**C3.** For **each origin airport**, find the single flight that arrived **the earliest compared to its schedule** (the smallest arrival delay). Show only `origin`, `carrier`, `flight`, `dest`, `month`, `day`, and `arr_delay`.
+
+> *Hint:* You don't need to sort and then take the first row. There is a way to take the row with the smallest value from each group directly.
+
+```{r c3}
+flights %>% 
+  group_by(origin) %>% 
+  slice_min(arr_delay, n = 1) %>% 
+  select(origin, carrier, flight, dest, month, day, arr_delay)
+
+```
+
+---
+
+# Part D – Pipes (4 min)
+
+**D1.** The code below is written **inside-out**. Rewrite it as a single pipeline that reads from top to bottom. Check that both versions give the same result.
+
+```r
+arrange(
+  summarize(
+    group_by(filter(flights, origin == "JFK"), dest),
+    n_flights = n(),
+    avg_arr   = mean(arr_delay, na.rm = TRUE)
+  ),
+  desc(n_flights)
+)
+```
+
+Which destination has the **most** flights from JFK? Read your pipeline out loud using the word "then".
+
+```{r d1}
+flights %>% 
+  filter(origin == "JFK") %>% 
+  group_by(dest) %>% 
+  summarise(n_flights = n(),
+            avg_arr = mean(arr_delay, na.rm = TRUE)) %>% 
+  arrange(desc(n_flights))
+```
+
+**D2.** Write a pipeline from scratch that answers this question:
+
+> *Among carriers that operated **more than 1,000 flights**, which one had the **worst average arrival delay**?*
+
+For each carrier, your result should show the number of flights, the average distance, and the average arrival delay, sorted from the worst delay to the best.
+
+```{r d2}
+flights %>% 
+  group_by(carrier) %>% 
+  summarize(n_flights = n(),
+            avg_dist = mean(distance),
+            avg_arr = mean(arr_delay, na.rm = TRUE)) %>% 
+  filter(n_flights > 1000) %>% 
+  arrange(desc(avg_arr))
+  
+  
+```
+
+---
+
+# Part E – Missing Values (5 min)
+
+**E1. Predict:** Write what each line returns **before** running the chunk.
+
+```{r e1}
+# Prediction for each line:
+#   1:NA
+#   2:NA
+#   3:NA
+#   4:NA
+#   5:TRUE
+#   6:FALSE
+
+NA + 5
+NA > 3
+NA == NA
+sum(c(4, NA, 6))
+NA | TRUE
+NA & FALSE
+```
+
+Now change line 4 so that it returns `10`.
+
+```{r e1-fix}
+sum(c(4, NA, 6), na.rm = TRUE)
+
+```
+
+**E2.** Answer in **one** command that returns both numbers:
+
+1. How many flights have a **missing departure time**?
+2. How many flights have a departure delay recorded but **no arrival delay**?
+
+> *Hint:* TRUE counts as 1 and FALSE as 0 when you add them up.
+
+```{r e2}
+flights %>% 
+  filter(is.na(dep_time)) %>% 
+  summarize(n = n())
+
+flights %>% 
+  filter(!is.na(dep_delay), is.na(arr_delay)) %>% 
+  summarize(n = n())
+#summarize(flights,
+          #no_dep_time    = sum(is.na(dep_time)),
+          #dep_but_no_arr = sum(!is.na(dep_delay) & is.na(arr_delay)))
+```
+
+**E3.**
+
+1. Create `not_cancelled`, which keeps only the flights where **both** the departure delay and the arrival delay are recorded. How many rows does it have?
+2. Using the **full** `flights` dataset, calculate for each origin airport the number of flights, the number of **cancelled** flights (missing departure delay), and the **proportion** cancelled. Which airport had the highest cancellation rate?
+
+```{r e3}
+not_cancelled <- flights %>%
+  filter(!is.na(dep_delay), !is.na(arr_delay))
+nrow(not_cancelled)
+
+flights %>%
+  group_by(origin) %>%
+  summarize(n = n(),
+            cancelled = sum(is.na(dep_delay)),
+            prop_cancelled = mean(is.na(dep_delay)))
+
+```
+
+---
+
+# Part F – Useful Functions (6 min)
+
+Use `not_cancelled` for all questions in this part.
+
+**F1.** Calculate the **mean**, **median**, **standard deviation**, and **interquartile range** of the arrival delay.
+
+The mean is positive but the median is negative. What does this tell you about the shape of the delays? Which of these four numbers would you report as a "typical" delay, and why?
+
+```{r f1}
+mean(flights$arr_delay, na.rm = TRUE)
+median(flights$arr_delay, na.rm = TRUE)
+sd(flights$arr_delay, na.rm = TRUE)
+IQR(flights$arr_delay, na.rm = TRUE)
+
+```
+
+**F2.** For each carrier, count how many **different destinations** it flies to. Which carrier serves the **most** destinations?
+
+```{r f2}
+not_cancelled %>%
+  group_by(carrier) %>%
+  summarize(n_dest = n_distinct(dest)) %>%
+  arrange(desc(n_dest))
+```
+
+**F3.** For **31 December**, find the **first**, **second**, and **last** departure times in the data, using the position of the rows. Then find the **earliest** and **latest** departure times.
+
+1. The first departure time is very small. What time of day is it, and why is it listed under 31 December?
+2. Why are the first and last values the same as the earliest and latest?
+
+> *Hint:* Look at the `sched_dep_time` of that first flight.
+
+```{r f3}
+dec31 <- not_cancelled %>%
+  filter(month == 12, day == 31)
+
+dec31 %>%
+  summarize(first_dep  = first(dep_time),
+            second_dep = nth(dep_time, 2),
+            last_dep   = last(dep_time),
+            earliest   = min(dep_time),
+            latest     = max(dep_time))
+
+dec31 %>%
+  select(dep_time, sched_dep_time, carrier, flight, dep_delay) %>%
+  head(3)
+```
+
+**F4.** For each origin airport, calculate:
+
+- the **percentage** of flights that arrived **more than 15 minutes late**
+- the **number** of flights that arrived **more than an hour late**
+
+Which airport performed worst on both?
+
+> *Hint:* A comparison like `x > 15` gives TRUE/FALSE. The average of TRUE/FALSE values is a proportion.
+
+```{r f4}
+not_cancelled %>%
+  group_by(origin) %>%
+  summarize(pct_late_15 = mean(arr_delay > 15) * 100,
+            n_late_60   = sum(arr_delay > 60))
+  
+```
+
+**F5. Predict:** You group `flights` by origin **and** month, and count the flights in each group. Then you apply a summary **again** to the result, adding up the counts.
+
+- How many rows will the first result have?
+- How many rows will the second result have, and by which variable is it still grouped?
+
+```{r f5}
+per_origin_month <- flights %>%
+  group_by(origin, month) %>%
+  summarize(n = n())
+per_origin_month
+
+per_origin <- per_origin_month %>%
+  summarize(n = sum(n))
+per_origin
+
+group_vars(per_origin_month)
+group_vars(per_origin)
+```
+
+---
+
+## Bonus – If You Finish Early
+
+**Which single plane spent the most hours in the air in 2013?** Count the flights for each plane, **weighted** by air time, and convert the result to hours.
+
+```{r bonus}
+not_cancelled %>%
+  count(tailnum, wt = air_time) %>%
+  mutate(hours = n / 60) %>%
+  arrange(desc(hours))
+
+```
+
+---
+
+## Before you leave
+
+1. Make sure every **Predict** and **Answer** line is filled in.
+2. Click **Knit** and check that the HTML file shows your code and output for every question.
+3. Save both the `.Rmd` and the knitted `.html` file.
