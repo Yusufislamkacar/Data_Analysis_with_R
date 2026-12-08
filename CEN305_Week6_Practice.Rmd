@@ -1,0 +1,270 @@
+---
+title: "CEN305 – Data Analysis | Week 6 Practice Session"
+subtitle: "Data Visualization: Choosing a Chart and Building It in ggplot2"
+author: "Student Name: ____________________  |  Student ID: __________"
+date: "`r format(Sys.Date(), '%d %B %Y')`"
+output:
+  html_document:
+    toc: true
+    toc_float: true
+    df_print: default
+---
+
+```{r setup, include=FALSE}
+# Keeps the document knitting even if one of your chunks has an error,
+# so you can see the error message next to your code.
+knitr::opts_chunk$set(echo = TRUE, error = TRUE,
+                      fig.width = 7, fig.height = 4.5)
+```
+
+**Duration:** 30 minutes
+**Format:** Individual work in RStudio.
+
+## How to use this document
+
+- Write your code **inside the grey code chunks** below each question, under the `# Your code here` line.
+- Run a single chunk with the green ▶ button at the top-right of the chunk (or **Ctrl + Shift + Enter** / **Cmd + Shift + Enter**). The plot appears directly under the chunk.
+- Chunks build on each other. If something says "object not found", run the earlier chunks first (**Run ▾ → Run All Chunks Above**).
+- For **Predict** questions, write your prediction on the `# Prediction:` line *before* running the code.
+- For written questions, type your answer on the `# Answer:` line.
+- When you finish, click **Knit**. Save the file as `week6_practice_<yourname>.Rmd`.
+
+Run this chunk first. It loads the packages for the whole session.
+
+```{r packages, message=FALSE}
+library(tidyverse)
+library(palmerpenguins)
+```
+
+---
+
+# Part A – Choosing the Right Chart (4 min)
+
+**A1.** For each question below, write which type of chart from the lecture you would use, and why in a few words. Choose from: **bar, pie/donut, line, area, scatter plot, histogram, boxplot, stacked bar**.
+
+1. How did the TL/USD exchange rate change every day during 2025?
+2. How do you split a 24-hour day between sleep, classes, and free time?
+3. How many CEN305 students come from each of 15 different cities?
+4. Do students who study more hours get higher exam scores?
+5. How are the exam scores of 120 students spread out? Is there more than one peak?
+6. How do salaries compare across 4 departments, including the few very high earners?
+7. On each island, what share of the penguins belongs to each species?
+
+```{r a1, eval=FALSE}
+# Answer:
+# 1. Continuous change over time, line
+# 2. Pie, donut Why: You are showing part-to-whole proportions of a single fixed total (24 hours = 100%) across 3 categories.
+# 3. Bar. Why: You are comparing discrete counts across 15 distinct categories (cities), and 15 slices would be completely unreadable in a pie chart.
+# 4.Scatter plot. You are examining the relationship (correlation) between two continuous numerical variables (study hours vs. exam scores).
+# 5.Histogram You are looking at the distribution (shape) of a single continuous numerical variable (exam scores) to see where values cluster and detect multiple peaks (bimodal/multimodal distribution). (Note: A boxplot would hide multiple peaks).
+# 6. boxplot: One categorical and one numarical variable there are
+# 7. Stacked bar: there are two categorical variable.
+```
+
+**A2.** R has a built-in dataset called `anscombe` with four pairs of columns: `x1`–`y1`, `x2`–`y2`, `x3`–`y3`, and `x4`–`y4`.
+
+1. Calculate the mean of `y1`, `y2`, `y3`, and `y4` in **one** command. What do you notice?
+2. Draw a scatter plot of `y1` against `x1`, and another of `y2` against `x2`. Describe in one sentence how the two pictures differ.
+
+```{r a2}
+summarise(anscombe, m1 = mean(y1),
+          m2 = mean(y2),
+          m3 = mean(y3),
+          m4 = mean(y4))
+
+ggplot(anscombe, aes(x = x1, y = y1))+
+  geom_point()
+ggplot(anscombe, aes(x = x2, y = y2))+
+  geom_point()
+
+```
+
+---
+
+# Part B – Building a Plot Layer by Layer (7 min)
+
+In this part, use **bill length** on the x-axis and **bill depth** on the y-axis.
+
+**B1.** Build the plot in three steps, one plot per step:
+
+1. an empty canvas that only knows the data
+2. the canvas with both axes, but no points yet
+3. the finished scatter plot
+
+R prints a warning with the last plot. How many penguins were left out, and why?
+
+```{r b1}
+ggplot(penguins)
+ggplot(penguins , aes(x = bill_length_mm, y = bill_depth_mm))
+ggplot(penguins, aes(x = bill_length_mm, y = bill_depth_mm))+
+  geom_point()
+```
+
+**B2.** Add a **straight line of best fit** (from a linear model) to the scatter plot. Do penguins with longer bills tend to have **deeper** or **shallower** bills?
+
+```{r b2}
+ggplot(penguins, aes(x = bill_length_mm, y = bill_depth_mm))+
+  geom_point()+
+  geom_smooth(method = "lm")
+```
+
+**B3. Predict:** Now colour the points by **species**, and make the colour apply to **every layer** of the plot. How many lines will you get? Will they slope the same way as the line in B2?
+
+```{r b3}
+ggplot(penguins, aes(x = bill_length_mm, y = bill_depth_mm, color = species))+
+  geom_point()+
+  geom_smooth(method = "lm")
+```
+
+**B4.** Change your plot so that the points are **still coloured by species**, but there is **only one line** for all penguins.
+
+Then compare B3 and B4. Which plot answers *"Within one species, are longer bills also deeper?"* What does this tell you about looking only at the overall trend?
+
+```{r b4}
+ggplot(penguins, aes(x = bill_length_mm, y = bill_depth_mm))+
+  geom_point(aes(color = species))+
+  geom_smooth(method = "lm")
+```
+
+---
+
+# Part C – Making It Publication-Ready (5 min)
+
+**C1.** Improve your plot from B3 (one line per species):
+
+- Map species to the **shape** of the points as well as their color.
+- Add a **title that states the finding**, a subtitle, axis labels **with units**, and the legend title `Species`.
+- Make the colours **colour-blind safe**.
+
+Store the plot in an object called `bill_plot`, then print it.
+
+> *Hint:* The colour-blind palette from class comes from an extra package that you need to load first. If the colour and shape legends split into two, give them the same title.
+
+```{r c1}
+bill_plot <- ggplot(penguins, aes(x = bill_length_mm, y = bill_depth_mm, color = species, shape = species))+
+  geom_point()+
+  geom_smooth(method = "lm")+
+  labs(title = "Within each species, longer bills are also deeper",
+       subtitle = "Bill dimensions of Adelie, Chinstrap, and Gentoo penguins",
+       x = "Bill length (mm)", y = "Bill Depth (mm)",
+       color = "Species", shape = "Species")+
+  scale_color_colorblind()
+
+bill_plot
+```
+
+**C2.** Rewrite this call in the **concise** form shown in class, without naming the first two arguments. Check that it draws the same plot.
+
+```r
+ggplot(
+  data = penguins,
+  mapping = aes(x = flipper_length_mm, y = body_mass_g)
+) +
+  geom_point()
+```
+
+```{r c2}
+ggplot(penguins, aes(x = flipper_length_mm, y = body_mass_g))+
+  geom_point()
+
+```
+
+---
+
+# Part D – Visualizing Distributions (5 min)
+
+**D1.** Draw a bar chart showing **how many penguins were measured on each island**. Then draw it again with the bars sorted **from most to least frequent**. Which island has the most penguins?
+
+```{r d1}
+ggplot(penguins, aes(x = island))+
+  geom_bar()
+```
+
+**D2.** Draw a histogram of **flipper length** three times, with bins **1 mm**, **5 mm**, and **25 mm** wide.
+
+1. Which bin width shows the shape best? What goes wrong with the other two?
+2. Using your best histogram, how many peaks do you see? Which species might explain this?
+
+```{r d2}
+ggplot(penguins, aes(x = flipper_length_mm))+
+  geom_histogram(binwidth = 1)
+
+ggplot(penguins, aes(x = flipper_length_mm))+
+  geom_histogram(binwidth = 5)
+
+ggplot(penguins, aes(x = flipper_length_mm))+
+  geom_histogram(binwidth = 25)
+```
+
+---
+
+# Part E – Visualizing Relationships (6 min)
+
+**E1.** Draw side-by-side **boxplots** of **bill length** for each species.
+
+1. Which species has the longest median bill?
+2. Which species shows outliers, and are they unusually long or unusually short bills?
+
+```{r e1}
+ggplot(penguins, aes(x = species, y = bill_length_mm))+
+  geom_boxplot()
+```
+
+**E2.** Draw **density curves** of **flipper length**, one per species. Both the line and the area under it should be coloured by species, and the areas should be **semi-transparent** so overlaps stay visible.
+
+Which two species overlap most?
+
+```{r e2}
+ggplot(penguins, aes(x = flipper_length_mm, color = species,
+       fill = species))+
+  geom_density(alpha = 0.5)
+```
+
+**E3.** Show the relationship between **species** and **sex** with stacked bars:
+
+1. one plot with the **counts**
+2. one plot where every bar reaches **100%**, so the shares are comparable
+
+An extra category appears in the bars. What is it, and why is it there? Is the sex ratio balanced within each species?
+
+```{r e3}
+ggplot(penguins, aes(x = species, fill = sex,))+
+  geom_bar()
+ggplot(penguins, aes(x = species, fill = sex)) +
+  geom_bar(position = "fill")
+
+```
+
+---
+
+# Part F – Saving Your Plot (3 min)
+
+**F1.** Save `bill_plot` from C1 as a **PNG** image, **7 inches wide**, **5 inches high**, at **300 dpi**. Then save it again as a **PDF**.
+
+Where did the files go? Check with R that both files exist.
+
+> *Hint:* The file extension decides the format.
+
+```{r f1}
+ggsave("bill_plot.png", plot = bill_plot, width = 7, height = 5, dpi = 300)
+ggsave("bill_plot.pdf", plot = bill_plot, width = 7, height = 5)
+```
+
+---
+
+## Bonus – If You Finish Early
+
+Make one scatter plot of **flipper length** (x) against **body mass** (y) that also shows **species** and **island**, using two different aesthetics. Is it still easy to read with four variables? Which island do the heaviest penguins come from?
+
+```{r bonus}
+ggplot(penguins, aes(x = flipper_length_mm, y = body_mass_g))+
+  geom_point(aes(color = species, shape = island))
+```
+
+---
+
+## Before you leave
+
+1. Make sure every **Predict** and **Answer** line is filled in.
+2. Click **Knit** and check that the HTML file shows every plot.
+3. Save both the `.Rmd` and the knitted `.html` file.
