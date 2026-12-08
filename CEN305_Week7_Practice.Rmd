@@ -1,0 +1,297 @@
+---
+title: "CEN305 – Data Analysis | Week 7 Practice Session"
+author: 'Student Name: ____________________  |  Student ID: __________'
+date: "`r format(Sys.Date(), '%d %B %Y')`"
+output:
+  pdf_document:
+    toc: true
+  html_document:
+    toc: true
+    toc_float: true
+    df_print: default
+subtitle: 'Layers: Aesthetics, Geoms, and Facets'
+---
+
+```{r setup, include=FALSE}
+# Keeps the document knitting even if one of your chunks has an error,
+# so you can see the error message next to your code.
+knitr::opts_chunk$set(echo = TRUE, error = TRUE,
+                      fig.width = 7, fig.height = 4.5)
+```
+
+**Duration:** 30 minutes
+**Format:** Individual work in RStudio.
+
+## How to use this document
+
+- Write your code **inside the grey code chunks** below each question, under the `# Your code here` line.
+- Run a single chunk with the green ▶ button at the top-right of the chunk (or **Ctrl + Shift + Enter** / **Cmd + Shift + Enter**). The plot appears directly under the chunk.
+- For **Predict** questions, write your prediction on the `# Prediction:` line *before* running the code.
+- For written questions, type your answer on the `# Answer:` line.
+- **Read every warning and error.** Several questions are about what they tell you.
+- All questions use the `mpg` dataset, which comes with ggplot2. Run `?mpg` in the Console if you need to look up a variable.
+- When you finish, click **Knit**. Save the file as `week7_practice_<yourname>.Rmd`.
+
+Run this chunk first.
+
+```{r packages, message=FALSE}
+library(tidyverse)
+```
+
+---
+
+# Part A – Aesthetic Mappings (8 min)
+
+**A1.** Draw a scatter plot of **city** fuel efficiency (y) against **engine size** (x). Map the **number of cylinders** to the size of the points and the **drive type** to their colour.
+
+Which drive type has the biggest engines? Which one is the most efficient in the city?
+
+```{r a1}
+# Your code here
+?mpg
+ggplot(mpg, aes(displ, cty))+
+  geom_point(aes(size = cyl, color = drv))
+
+# Answer:Rear-wheel drive (r) cars have the biggest engines, while front-wheel drive (f) cars are the most fuel-efficient in the city.
+```
+
+**A2. Predict:** Draw the highway (y) vs engine size (x) scatter plot two more times:
+
+1. with the **manufacturer** mapped to the shape of the points
+2. with the **year** mapped to the shape of the points
+
+What will go wrong in each case? Run both, read the messages, and explain them. Then fix plot 2 so that it shows one shape per year.
+
+> *Hint:* `year` is stored as a number. Remember from Week 3 how to turn a vector into a categorical variable.
+
+```{r a2}
+# Prediction: 
+# 1. Since there are more than 6 manufacturers, ggplot2 will only assign shapes to the first 6 and drop the remaining rows with a warning.
+# 2. Since "year" is stored as a continuous numerical variable, mapping it to shape will throw an error (continuous variables cannot be mapped to shape).
+
+# Your code here
+ggplot(mpg, aes(displ, hwy, shape = manufacturer))+
+  geom_point()
+ggplot(mpg, aes(displ, hwy, shape = year))+
+  geom_point()
+
+# Answer: 
+# 1. The shape palette can deal with a macimum of 6 discrete values because more rhen 6 become difficult to discriminate. 
+# 2. A continuous variable cannot be mapped to the shape aesthetic.
+```
+
+**A3.** Draw the highway (y) vs engine size (x) scatter plot where **every** point is a **diamond** with an **orange border**, a **yellow inside**, and a size of **3**.
+
+> *Hint:* Only shapes 21–24 have both a border colour and an inside colour.
+
+```{r a3}
+# Your code here
+ggplot(mpg, aes(displ, hwy))+
+  geom_point(shape = 23, color = "orange", fill = "yellow", size = 3)
+```
+
+**A4. Spot the bug:** A classmate wants to colour the points by drive type and writes:
+
+```r
+ggplot(mpg) +
+  geom_point(aes(x = displ, y = hwy), color = drv)
+```
+
+Run it and read the error. What is wrong? Fix it.
+
+```{r a4}
+# Your code here
+ggplot(mpg, aes(x = displ, y = hwy, color = drv))+
+  geom_point()
+
+# Answer: drv object not found
+```
+
+---
+
+# Part B – Geometric Objects (8 min)
+
+**B1.** Draw **only smooth trend lines** (no points) of **city** fuel efficiency (y) against engine size (x), with **one line for each drive type**:
+
+1. once so that the three lines look **identical** and there is **no legend**
+2. once so that each drive type has a **different line pattern** and a legend
+
+Which version would you show in a report, and why?
+
+```{r b1}
+# Your code here
+ggplot(mpg, aes(displ, cty, group = drv))+
+  geom_smooth()
+
+ggplot(mpg, aes(displ, cty, linetype = drv))+
+  geom_smooth()
+
+# Answer:
+# I would show the second version in a report because the legend and distinct line patterns allow the reader to identify which line belongs to which drive type (4, f, or r). In the first version, the lines are indistinguishable without a legend, making it impossible to interpret the differences between drive types.
+```
+
+**B2. Predict:** Draw the city (y) vs engine size (x) plot with **two layers**: points coloured by drive type, and **one** smooth line for **all** cars together.
+
+Now swap the order of the two layers. What will change in the picture? Run both versions and check.
+
+> *Hint:* Think of the layers as transparent sheets stacked one on top of the other.
+
+```{r b2}
+# Prediction:
+#The line remains the same; only which one is drawn on top changes.
+
+# Your code here
+ggplot(mpg, aes(displ, cty))+
+  geom_point(aes(color = drv))+
+  geom_smooth()
+
+ggplot(mpg, aes(displ, cty))+
+  geom_smooth()+
+  geom_point(aes(color = drv))
+  
+
+# Answer:
+#The line remains the same; only which one is drawn on top changes.
+```
+
+**B3.** Draw the highway (y) vs engine size (x) scatter plot with all cars in grey, and **highlight** the cars that get **more than 40 miles per gallon on the highway** with large red points drawn on top.
+
+Then answer: which manufacturer and model are they, in which year were they made, and what fuel do they use?
+
+> *Hint:* A layer can use different data from the rest of the plot.
+
+```{r b3}
+# Your code here
+ggplot(mpg, aes(displ, hwy))+
+  geom_point(color = "grey")+
+  geom_point(data = filter(mpg, hwy > 40), color = "red", size = 3)
+
+mpg %>%
+  filter(hwy > 40) %>%
+  select(manufacturer, model, year, displ, hwy, fl)
+  
+
+# Answer: volkswagen	jetta	1999	1.9	44	d
+         #volkswagen	new beetle	1999	1.9	44	d
+         #volkswagen	new beetle	1999	1.9	41	d
+```
+
+---
+
+# Part C – Facets (8 min)
+
+**C1.** Draw the highway (y) vs engine size (x) scatter plot with **one panel per year**. Did the relationship between engine size and highway efficiency change between 1999 and 2008?
+
+```{r c1}
+# Your code here
+ggplot(mpg, aes(displ, hwy))+
+  geom_point()+
+  facet_wrap(~year)
+
+# Answer: There is not big change
+```
+
+**C2.** Draw the same scatter plot as a **grid of panels**: **years as rows** and **drive types as columns**.
+
+In which panel are the most efficient cars? Does that match your answer to B3?
+
+```{r c2}
+# Your code here
+ggplot(mpg, aes(displ, hwy))+
+  geom_point()+
+  facet_grid(year ~ drv)
+
+# Answer: 1999 - f yes.
+```
+
+**C3. Predict:** You want to compare **highway efficiency** (the y-axis) across numbers of cylinders. Which layout makes this easier:
+
+- the panels for each number of cylinders placed **side by side in one row**, or
+- the panels placed **on top of each other in one column**?
+
+Draw both layouts and check.
+
+```{r c3}
+# Prediction: first method is more efficently
+
+# Your code here
+ggplot(mpg, aes(displ, hwy))+
+  geom_point()+
+  facet_wrap(~cyl, nrow = 1)
+
+ggplot(mpg, aes(displ, hwy))+
+  geom_point()+
+  facet_wrap(~cyl, ncol = 1)
+
+# Answer:# Putting the panels side by side in a single row (facet_grid(. ~ cyl)) makes it much easier to compare highway efficiency (hwy), because all panels share the same vertical y-axis. Stacking them in a single column (facet_grid(cyl ~ .)) would split the y-axis and make vertical comparisons harder (which is better suited for comparing x-axis values).
+```
+
+**C4.** Draw the scatter plot with one panel per **drive type**, and let each panel have its **own y-axis range**. Look at the y-axis numbers of each panel.
+
+Can you still tell which drive type is the most efficient just by comparing how high the points sit in each panel? Why is this risky?
+
+```{r c4}
+# Your code here
+ggplot(mpg, aes(displ, hwy))+
+  geom_point()+
+  facet_wrap(~ drv, scales = "free_y" )
+
+# Answer: No, because each panel have own y-axes range.
+```
+
+---
+
+# Part D – Putting It All Together (6 min)
+
+**D1.** Build **one** plot that answers this question:
+
+> *Among cars made in **2008**, how does highway efficiency depend on engine size for each drive type, and which classes of car are the least efficient?*
+
+Your plot should have:
+
+- only the cars from 2008
+- highway efficiency (y) against engine size (x)
+- points coloured by **class**
+- **one straight black line of best fit** in each panel, for all the cars in that panel
+- **one panel per drive type**
+- a title that states your finding and axis labels with units
+
+> *Hint:* You can send filtered data straight into the plot.
+
+```{r d1, fig.width=9}
+# Your code here
+ggplot(data = filter(mpg, year == 2008), aes(x = displ, y = hwy))+
+  geom_point(aes(color = class))+
+  geom_smooth(method = "lm", color = "black")+
+  facet_wrap(~ drv)+
+  labs(
+    title = "In 2008, bigger engines meant lower highway efficiency, except for rear-wheel drive",
+    subtitle = "SUVs and pickups are the least efficient cars",
+    x = "Engine size (litres)",
+    y = "Highway fuel efficiency (miles per gallon)",
+    color = "Class"
+    )
+
+# Answer:In 2008, bigger engines meant lower highway efficiency, except for rear-wheel drive
+```
+
+---
+
+## Bonus – If You Finish Early
+
+Draw the highway (y) vs engine size (x) scatter plot where **every** point has a **black border**, and the **inside colour** of the points shows the **drive type**. Make the points slightly larger so the colours are easy to see.
+
+```{r bonus}
+# Your code here
+ggplot(mpg, aes(displ, hwy))+
+  geom_point(aes(fill = drv), shape = 21, color = "black", size = 2)
+```
+
+---
+
+## Before you leave
+
+1. Make sure every **Predict** and **Answer** line is filled in.
+2. Click **Knit** and check that the HTML file shows every plot.
+3. Save both the `.Rmd` and the knitted `.html` file.
+4. These are exactly the skills the **midterm** covers. Good luck!
