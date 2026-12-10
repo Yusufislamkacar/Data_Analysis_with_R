@@ -1,0 +1,323 @@
+---
+title: "CEN305 – Data Analysis | Week 8 Practice Session"
+author: 'Student Name: ____________________  |  Student ID: __________'
+date: "`r format(Sys.Date(), '%d %B %Y')`"
+output:
+  html_document:
+    toc: true
+    toc_float: true
+    df_print: default
+  pdf_document:
+    toc: true
+subtitle: 'Data Import: From Messy Files to Clean Tibbles'
+---
+
+```{r setup, include=FALSE}
+# Keeps the document knitting even if one of your chunks has an error,
+# so you can see the error message next to your code.
+knitr::opts_chunk$set(echo = TRUE, error = TRUE)
+```
+
+**Duration:** 30 minutes
+**Format:** Individual work in RStudio.
+
+## How to use this document
+
+- Write your code **inside the grey code chunks** below each question, under the `# Your code here` line.
+- Run a single chunk with the green ▶ button at the top-right of the chunk (or **Ctrl + Shift + Enter** / **Cmd + Shift + Enter**). The output appears directly under the chunk.
+- For **Predict** questions, write your prediction on the `# Prediction:` line *before* running the code.
+- For written questions, type your answer on the `# Answer:` line.
+- **Read the messages R prints when it reads a file.** They tell you which type it guessed for each column.
+- When you finish, click **Knit**. Save the file as `week8_practice_<yourname>.Rmd`.
+
+## Before you start
+
+**1. Packages.** You need four packages. If **janitor** or **writexl** is not installed yet, install it once **in the Console** (not in this document). Then run this chunk.
+
+```{r packages, message=FALSE}
+library(tidyverse)
+library(janitor)
+library(readxl)
+library(writexl)
+```
+
+**2. Practice files.** Run the chunk below **once**. It creates a folder called `data` next to this document, with all the files you need today. You don't need to read or change this code.
+
+```{r make-data}
+dir.create("data", showWarnings = FALSE)
+
+writeLines(c(
+  "Student No,Name Surname,Dept.,GPA,Daily Coffee,Commute Time",
+  "230101,Ayşe Yılmaz,CEN,3.42,2,25 min",
+  "230102,Mehmet Kaya,EEE,2.95,-,40 min",
+  "230103,Zeynep Demir,CEN,3.88,3,10 min",
+  "230104,Can Öztürk,ME,?,1,55 min",
+  "230105,Elif Şahin,CEN,3.10,two,15 min",
+  "230106,Burak Aydın,EEE,2.47,0,",
+  "230107,Deniz Arslan,ME,3.65,4,30 min",
+  "230108,Selin Koç,CEN,-,2,20 min",
+  "230109,Emre Çelik,EEE,3.21,1,35 min",
+  "230110,Hande Yıldız,CEN,2.80,?,45 min"
+), "data/survey.csv")
+
+temps <- as.character(round(12 + 6 * sin((0:47) / 24 * 2 * pi - 2), 1))
+temps[c(7, 23, 41)] <- "NULL"
+writeLines(c("hour,temp_c", paste(0:47, temps, sep = ",")), "data/sensors.csv")
+
+writeLines(c(
+  "item,price,calories,supplier",
+  "Simit,\"₺15.00\",280,Fırın Ltd",
+  "Ayran,\"₺12.50\",75,Süt AŞ",
+  "Tost,\"₺45.00\",350,Fırın Ltd",
+  "Çay,\"₺8.75\",2,Çaykur",
+  "Catering tray,\"₺1,250.00\",4200,Lezzet Catering"
+), "data/canteen.csv")
+
+writeLines(c(
+  "student;midterm;final;average",
+  "Ayşe;72,5;80;76,25",
+  "Mehmet;65;70,5;67,75",
+  "Zeynep;90;88;89",
+  "Can;55,5;62;58,75"
+), "data/grades_tr.csv")
+
+writeLines(c("student,present", paste0("S", 1:8, ",", c("TRUE","TRUE","FALSE","TRUE","TRUE","TRUE","FALSE","TRUE"))), "data/attendance-week1.csv")
+writeLines(c("student,present", paste0("S", 1:7, ",", c("TRUE","FALSE","FALSE","TRUE","TRUE","FALSE","TRUE"))), "data/attendance-week2.csv")
+writeLines(c("student,present", paste0("S", 1:9, ",", c("TRUE","TRUE","TRUE","TRUE","FALSE","TRUE","TRUE","TRUE","TRUE"))), "data/attendance-week3.csv")
+
+write_xlsx(list(
+  "Section A" = data.frame(
+    "Student" = c("Ayşe", "Mehmet", "Zeynep", "Can", "Elif", "Burak"),
+    "Quiz 1 (%)" = c(80, 65, 95, 50, 70, 85),
+    "Quiz 2 (%)" = c(75, 70, 90, 60, 85, 80),
+    "Project Grade" = c("A", "B", "A", "C", "B", "A"),
+    check.names = FALSE),
+  "Section B" = data.frame(
+    student = c("Deniz", "Selin", "Emre", "Hande", "Burcu"),
+    quiz1 = c(90, -1, 70, 85, 60),
+    quiz2 = c(85, 75, -1, 95, 65),
+    project = c("A", "B", "B", "A", "C")),
+  "Notes" = data.frame(note = "Quiz scores are percentages. A score of -1 means the student was absent.")
+), "data/lab.xlsx")
+
+list.files("data")
+```
+
+---
+
+# Part A – Reading and Cleaning a CSV File (8 min)
+
+`data/survey.csv` holds the answers to a short class survey: student number, name, department, GPA, cups of coffee per day, and commute time.
+
+**A1.** Read the file into an object called `survey`. From the message R prints and the output:
+
+- How many rows and columns are there?
+- Which columns were read as **text** but should be **numbers**? Look at the values and explain why each one became text.
+
+```{r a1}
+# Your code here
+survey <- read_csv("data/survey.csv")
+dim(survey)
+survey
+# Answer: Row: 10, columns: 6
+```
+
+**A2.** In this survey, people wrote missing answers as `-` or `?`, and some cells are simply empty. Read the file again so that **all three** are recognised as missing.
+
+Which column became numeric now? Which one is **still** text, and why?
+
+```{r a2}
+# Your code here
+
+
+# Answer:
+```
+
+**A3.** Starting from your result in A2, write **one pipeline** that:
+
+1. turns all column names into lowercase snake_case **in one step**
+2. makes the department a **factor**
+3. fixes the coffee column: replace the written answer with the right digit, then turn the column into numbers
+4. turns the commute time into **numbers** (minutes), dropping the word "min"
+
+Save the result as `survey_clean` and check that every column has the type you expect.
+
+> *Hint:* Both the coffee column and the commute column can be turned into numbers with the same function from the lecture.
+
+```{r a3}
+# Your code here
+
+```
+
+**A4.** Use `survey_clean` to find the **average commute time** for each department. Which department travels the longest?
+
+```{r a4}
+# Your code here
+
+
+# Answer:
+```
+
+---
+
+# Part B – Controlling Column Types (7 min)
+
+**B1. Predict:** The code below reads CSV text written directly in the chunk. Before running it, write the type (`lgl`, `dbl`, `date`, or `chr`) you expect for each of the five columns.
+
+```{r b1}
+# Prediction:
+#   passed:
+#   score:
+#   exam_date:
+#   quiz_date:
+#   room:
+
+read_csv("
+  passed,score,exam_date,quiz_date,room
+  T,85,2026-11-10,10.11.2026,B101
+  FALSE,72.5,2026-11-12,12.11.2026,B102
+  true,Inf,2026-11-17,17.11.2026,101
+")
+
+
+# Answer (any surprises? why is quiz_date not a date?):
+```
+
+**B2.** `data/sensors.csv` holds 48 hourly temperature readings from a lab sensor. Follow the four-step workflow from the lecture:
+
+1. Read the file and look at the type of `temp_c`.
+2. Read it again, **forcing** `temp_c` to be a real number.
+3. Ask R **where** the reading failed. In which rows, and what value was found?
+4. Fix the cause and read the file correctly.
+
+Then find the **highest** temperature and the hour(s) when it was measured.
+
+> *Hint:* The row numbers in the report count the header line too.
+
+```{r b2}
+# Your code here
+
+
+# Answer:
+```
+
+**B3.** `data/canteen.csv` lists items sold at the campus canteen. Read it so that, **in the same command**:
+
+- `price` becomes a number (the `₺` sign and the thousands separator are dropped)
+- `calories` becomes an **integer**
+- the `supplier` column is **not included** at all
+
+Which item is the most expensive?
+
+```{r b3}
+# Your code here
+
+
+# Answer:
+```
+
+---
+
+# Part C – Other Delimiters and Multiple Files (5 min)
+
+**C1. Predict:** `data/grades_tr.csv` was exported from Excel on a computer set to **Turkish**. Open it in RStudio's Files pane (click the file → *View File*) and look inside.
+
+What will happen if you read it as an ordinary CSV file? Try it. Then read it with the right function and calculate the **class average** of the `average` column.
+
+```{r c1}
+# Prediction:
+
+# Your code here
+
+
+# Answer:
+```
+
+**C2.** Attendance was recorded in a separate file each week: `attendance-week1.csv`, `attendance-week2.csv`, and `attendance-week3.csv`, all in the `data` folder.
+
+1. Read all three files with **one** command into a single tibble, with a column that records which file each row came from.
+2. How many rows are there in total?
+3. For each file, find the number of students and the **attendance rate** (the share who were present). Which week had the lowest attendance?
+
+```{r c2}
+# Your code here
+
+
+# Answer:
+```
+
+---
+
+# Part D – Writing Files (4 min)
+
+**D1.** Save `survey_clean` from A3 twice into the `data` folder, **without** overwriting the original `survey.csv`:
+
+- once as a **CSV** file called `survey_clean.csv`
+- once in **R's own format**, as `survey_clean.rds`
+
+**Predict:** read both files back in. What type will the `dept` column have in each one? Run it and check.
+
+```{r d1}
+# Prediction:
+
+# Your code here
+
+
+# Answer (why are they different?):
+```
+
+---
+
+# Part E – Excel Workbooks (6 min)
+
+`data/lab.xlsx` holds the lab grades of two sections.
+
+**E1.** List the names of all the sheets in the workbook. Then read the **Section A** sheet so that the columns are called `student`, `quiz1`, `quiz2`, and `project`, and the original header row is **not** read as a student.
+
+```{r e1}
+# Your code here
+
+```
+
+**E2.** Read the **Section B** sheet and calculate the average of `quiz1` and `quiz2`.
+
+Now read the **Notes** sheet. What did you miss? Read Section B again correctly, and calculate the two averages again. How much did they change?
+
+> *Hint:* The column types look fine this time, so R will not warn you. That is what makes this mistake dangerous.
+
+```{r e2}
+# Your code here
+
+
+# Answer:
+```
+
+**E3.** Read **only the quiz scores** of the **first five students** of Section A, directly from the cells of the sheet: no names and no project grades. Name the two columns `quiz1` and `quiz2`.
+
+> *Hint:* In the sheet, the quiz scores are in columns B and C, and the first student is in row 2.
+
+```{r e3}
+# Your code here
+
+```
+
+---
+
+## Bonus – If You Finish Early
+
+Stack the correctly read Section A and Section B into **one** tibble, with a new column `section` that says `"A"` or `"B"`. Calculate the number of students and the average of both quizzes for each section, and save this summary as an **Excel** file called `data/lab_summary.xlsx`. Read it back to check.
+
+> *Hint:* Add the `section` column to each tibble before stacking them.
+
+```{r bonus}
+# Your code here
+
+```
+
+---
+
+## Before you leave
+
+1. Make sure every **Predict** and **Answer** line is filled in.
+2. Click **Knit** and check that the HTML file shows your code and output for every question.
+3. Save both the `.Rmd` and the knitted `.html` file.

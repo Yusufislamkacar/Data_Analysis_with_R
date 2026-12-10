@@ -1,0 +1,721 @@
+% Options for packages loaded elsewhere
+\PassOptionsToPackage{unicode}{hyperref}
+\PassOptionsToPackage{hyphens}{url}
+\documentclass[
+]{article}
+\usepackage{xcolor}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb}
+\setcounter{secnumdepth}{-\maxdimen} % remove section numbering
+\usepackage{iftex}
+\ifPDFTeX
+  \usepackage[T1]{fontenc}
+  \usepackage[utf8]{inputenc}
+  \usepackage{textcomp} % provide euro and other symbols
+\else % if luatex or xetex
+  \usepackage{unicode-math} % this also loads fontspec
+  \defaultfontfeatures{Scale=MatchLowercase}
+  \defaultfontfeatures[\rmfamily]{Ligatures=TeX,Scale=1}
+\fi
+\usepackage{lmodern}
+\ifPDFTeX\else
+  % xetex/luatex font selection
+\fi
+% Use upquote if available, for straight quotes in verbatim environments
+\IfFileExists{upquote.sty}{\usepackage{upquote}}{}
+\IfFileExists{microtype.sty}{% use microtype if available
+  \usepackage[]{microtype}
+  \UseMicrotypeSet[protrusion]{basicmath} % disable protrusion for tt fonts
+}{}
+\makeatletter
+\@ifundefined{KOMAClassName}{% if non-KOMA class
+  \IfFileExists{parskip.sty}{%
+    \usepackage{parskip}
+  }{% else
+    \setlength{\parindent}{0pt}
+    \setlength{\parskip}{6pt plus 2pt minus 1pt}}
+}{% if KOMA class
+  \KOMAoptions{parskip=half}}
+\makeatother
+\usepackage{color}
+\usepackage{fancyvrb}
+\newcommand{\VerbBar}{|}
+\newcommand{\VERB}{\Verb[commandchars=\\\{\}]}
+\DefineVerbatimEnvironment{Highlighting}{Verbatim}{commandchars=\\\{\}}
+% Add ',fontsize=\small' for more characters per line
+\usepackage{framed}
+\definecolor{shadecolor}{RGB}{248,248,248}
+\newenvironment{Shaded}{\begin{snugshade}}{\end{snugshade}}
+\newcommand{\AlertTok}[1]{\textcolor[rgb]{0.94,0.16,0.16}{#1}}
+\newcommand{\AnnotationTok}[1]{\textcolor[rgb]{0.56,0.35,0.01}{\textbf{\textit{#1}}}}
+\newcommand{\AttributeTok}[1]{\textcolor[rgb]{0.13,0.29,0.53}{#1}}
+\newcommand{\BaseNTok}[1]{\textcolor[rgb]{0.00,0.00,0.81}{#1}}
+\newcommand{\BuiltInTok}[1]{#1}
+\newcommand{\CharTok}[1]{\textcolor[rgb]{0.31,0.60,0.02}{#1}}
+\newcommand{\CommentTok}[1]{\textcolor[rgb]{0.56,0.35,0.01}{\textit{#1}}}
+\newcommand{\CommentVarTok}[1]{\textcolor[rgb]{0.56,0.35,0.01}{\textbf{\textit{#1}}}}
+\newcommand{\ConstantTok}[1]{\textcolor[rgb]{0.56,0.35,0.01}{#1}}
+\newcommand{\ControlFlowTok}[1]{\textcolor[rgb]{0.13,0.29,0.53}{\textbf{#1}}}
+\newcommand{\DataTypeTok}[1]{\textcolor[rgb]{0.13,0.29,0.53}{#1}}
+\newcommand{\DecValTok}[1]{\textcolor[rgb]{0.00,0.00,0.81}{#1}}
+\newcommand{\DocumentationTok}[1]{\textcolor[rgb]{0.56,0.35,0.01}{\textbf{\textit{#1}}}}
+\newcommand{\ErrorTok}[1]{\textcolor[rgb]{0.64,0.00,0.00}{\textbf{#1}}}
+\newcommand{\ExtensionTok}[1]{#1}
+\newcommand{\FloatTok}[1]{\textcolor[rgb]{0.00,0.00,0.81}{#1}}
+\newcommand{\FunctionTok}[1]{\textcolor[rgb]{0.13,0.29,0.53}{\textbf{#1}}}
+\newcommand{\ImportTok}[1]{#1}
+\newcommand{\InformationTok}[1]{\textcolor[rgb]{0.56,0.35,0.01}{\textbf{\textit{#1}}}}
+\newcommand{\KeywordTok}[1]{\textcolor[rgb]{0.13,0.29,0.53}{\textbf{#1}}}
+\newcommand{\NormalTok}[1]{#1}
+\newcommand{\OperatorTok}[1]{\textcolor[rgb]{0.81,0.36,0.00}{\textbf{#1}}}
+\newcommand{\OtherTok}[1]{\textcolor[rgb]{0.56,0.35,0.01}{#1}}
+\newcommand{\PreprocessorTok}[1]{\textcolor[rgb]{0.56,0.35,0.01}{\textit{#1}}}
+\newcommand{\RegionMarkerTok}[1]{#1}
+\newcommand{\SpecialCharTok}[1]{\textcolor[rgb]{0.81,0.36,0.00}{\textbf{#1}}}
+\newcommand{\SpecialStringTok}[1]{\textcolor[rgb]{0.31,0.60,0.02}{#1}}
+\newcommand{\StringTok}[1]{\textcolor[rgb]{0.31,0.60,0.02}{#1}}
+\newcommand{\VariableTok}[1]{\textcolor[rgb]{0.00,0.00,0.00}{#1}}
+\newcommand{\VerbatimStringTok}[1]{\textcolor[rgb]{0.31,0.60,0.02}{#1}}
+\newcommand{\WarningTok}[1]{\textcolor[rgb]{0.56,0.35,0.01}{\textbf{\textit{#1}}}}
+\usepackage{graphicx}
+\makeatletter
+\newsavebox\pandoc@box
+\newcommand*\pandocbounded[1]{% scales image to fit in text height/width
+  \sbox\pandoc@box{#1}%
+  \Gscale@div\@tempa{\textheight}{\dimexpr\ht\pandoc@box+\dp\pandoc@box\relax}%
+  \Gscale@div\@tempb{\linewidth}{\wd\pandoc@box}%
+  \ifdim\@tempb\p@<\@tempa\p@\let\@tempa\@tempb\fi% select the smaller of both
+  \ifdim\@tempa\p@<\p@\scalebox{\@tempa}{\usebox\pandoc@box}%
+  \else\usebox{\pandoc@box}%
+  \fi%
+}
+% Set default figure placement to htbp
+\def\fps@figure{htbp}
+\makeatother
+\setlength{\emergencystretch}{3em} % prevent overfull lines
+\providecommand{\tightlist}{%
+  \setlength{\itemsep}{0pt}\setlength{\parskip}{0pt}}
+\usepackage{bookmark}
+\IfFileExists{xurl.sty}{\usepackage{xurl}}{} % add URL line breaks if available
+\urlstyle{same}
+\hypersetup{
+  pdftitle={CEN305 -- Data Analysis \textbar{} Week 8 Practice Session},
+  pdfauthor={Student Name: \_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_ \textbar{} Student ID: \_\_\_\_\_\_\_\_\_\_},
+  hidelinks,
+  pdfcreator={LaTeX via pandoc}}
+
+\title{CEN305 -- Data Analysis \textbar{} Week 8 Practice Session}
+\usepackage{etoolbox}
+\makeatletter
+\providecommand{\subtitle}[1]{% add subtitle to \maketitle
+  \apptocmd{\@title}{\par {\large #1 \par}}{}{}
+}
+\makeatother
+\subtitle{Data Import: From Messy Files to Clean Tibbles}
+\author{Student Name: \_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_
+\textbar{} Student ID: \_\_\_\_\_\_\_\_\_\_}
+\date{09 Aralık 2026}
+
+\begin{document}
+\maketitle
+
+{
+\setcounter{tocdepth}{2}
+\tableofcontents
+}
+\textbf{Duration:} 30 minutes \textbf{Format:} Individual work in
+RStudio.
+
+\subsection{How to use this document}\label{how-to-use-this-document}
+
+\begin{itemize}
+\tightlist
+\item
+  Write your code \textbf{inside the grey code chunks} below each
+  question, under the \texttt{\#\ Your\ code\ here} line.
+\item
+  Run a single chunk with the green ▶ button at the top-right of the
+  chunk (or \textbf{Ctrl + Shift + Enter} / \textbf{Cmd + Shift +
+  Enter}). The output appears directly under the chunk.
+\item
+  For \textbf{Predict} questions, write your prediction on the
+  \texttt{\#\ Prediction:} line \emph{before} running the code.
+\item
+  For written questions, type your answer on the \texttt{\#\ Answer:}
+  line.
+\item
+  \textbf{Read the messages R prints when it reads a file.} They tell
+  you which type it guessed for each column.
+\item
+  When you finish, click \textbf{Knit}. Save the file as
+  \texttt{week8\_practice\_\textless{}yourname\textgreater{}.Rmd}.
+\end{itemize}
+
+\subsection{Before you start}\label{before-you-start}
+
+\textbf{1. Packages.} You need four packages. If \textbf{janitor} or
+\textbf{writexl} is not installed yet, install it once \textbf{in the
+Console} (not in this document). Then run this chunk.
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\FunctionTok{library}\NormalTok{(tidyverse)}
+\end{Highlighting}
+\end{Shaded}
+
+\begin{verbatim}
+## Warning: package 'tidyverse' was built under R version 4.4.3
+\end{verbatim}
+
+\begin{verbatim}
+## Warning: package 'ggplot2' was built under R version 4.4.3
+\end{verbatim}
+
+\begin{verbatim}
+## Warning: package 'tibble' was built under R version 4.4.3
+\end{verbatim}
+
+\begin{verbatim}
+## Warning: package 'tidyr' was built under R version 4.4.3
+\end{verbatim}
+
+\begin{verbatim}
+## Warning: package 'readr' was built under R version 4.4.3
+\end{verbatim}
+
+\begin{verbatim}
+## Warning: package 'purrr' was built under R version 4.4.3
+\end{verbatim}
+
+\begin{verbatim}
+## Warning: package 'dplyr' was built under R version 4.4.3
+\end{verbatim}
+
+\begin{verbatim}
+## Warning: package 'stringr' was built under R version 4.4.3
+\end{verbatim}
+
+\begin{verbatim}
+## Warning: package 'forcats' was built under R version 4.4.3
+\end{verbatim}
+
+\begin{verbatim}
+## Warning: package 'lubridate' was built under R version 4.4.3
+\end{verbatim}
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\FunctionTok{library}\NormalTok{(janitor)}
+\end{Highlighting}
+\end{Shaded}
+
+\begin{verbatim}
+## Warning: package 'janitor' was built under R version 4.4.3
+\end{verbatim}
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\FunctionTok{library}\NormalTok{(readxl)}
+\FunctionTok{library}\NormalTok{(writexl)}
+\end{Highlighting}
+\end{Shaded}
+
+\begin{verbatim}
+## Warning: package 'writexl' was built under R version 4.4.3
+\end{verbatim}
+
+\textbf{2. Practice files.} Run the chunk below \textbf{once}. It
+creates a folder called \texttt{data} next to this document, with all
+the files you need today. You don't need to read or change this code.
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\FunctionTok{dir.create}\NormalTok{(}\StringTok{"data"}\NormalTok{, }\AttributeTok{showWarnings =} \ConstantTok{FALSE}\NormalTok{)}
+
+\FunctionTok{writeLines}\NormalTok{(}\FunctionTok{c}\NormalTok{(}
+  \StringTok{"Student No,Name Surname,Dept.,GPA,Daily Coffee,Commute Time"}\NormalTok{,}
+  \StringTok{"230101,Ayşe Yılmaz,CEN,3.42,2,25 min"}\NormalTok{,}
+  \StringTok{"230102,Mehmet Kaya,EEE,2.95,{-},40 min"}\NormalTok{,}
+  \StringTok{"230103,Zeynep Demir,CEN,3.88,3,10 min"}\NormalTok{,}
+  \StringTok{"230104,Can Öztürk,ME,?,1,55 min"}\NormalTok{,}
+  \StringTok{"230105,Elif Şahin,CEN,3.10,two,15 min"}\NormalTok{,}
+  \StringTok{"230106,Burak Aydın,EEE,2.47,0,"}\NormalTok{,}
+  \StringTok{"230107,Deniz Arslan,ME,3.65,4,30 min"}\NormalTok{,}
+  \StringTok{"230108,Selin Koç,CEN,{-},2,20 min"}\NormalTok{,}
+  \StringTok{"230109,Emre Çelik,EEE,3.21,1,35 min"}\NormalTok{,}
+  \StringTok{"230110,Hande Yıldız,CEN,2.80,?,45 min"}
+\NormalTok{), }\StringTok{"data/survey.csv"}\NormalTok{)}
+
+\NormalTok{temps }\OtherTok{\textless{}{-}} \FunctionTok{as.character}\NormalTok{(}\FunctionTok{round}\NormalTok{(}\DecValTok{12} \SpecialCharTok{+} \DecValTok{6} \SpecialCharTok{*} \FunctionTok{sin}\NormalTok{((}\DecValTok{0}\SpecialCharTok{:}\DecValTok{47}\NormalTok{) }\SpecialCharTok{/} \DecValTok{24} \SpecialCharTok{*} \DecValTok{2} \SpecialCharTok{*}\NormalTok{ pi }\SpecialCharTok{{-}} \DecValTok{2}\NormalTok{), }\DecValTok{1}\NormalTok{))}
+\NormalTok{temps[}\FunctionTok{c}\NormalTok{(}\DecValTok{7}\NormalTok{, }\DecValTok{23}\NormalTok{, }\DecValTok{41}\NormalTok{)] }\OtherTok{\textless{}{-}} \StringTok{"NULL"}
+\FunctionTok{writeLines}\NormalTok{(}\FunctionTok{c}\NormalTok{(}\StringTok{"hour,temp\_c"}\NormalTok{, }\FunctionTok{paste}\NormalTok{(}\DecValTok{0}\SpecialCharTok{:}\DecValTok{47}\NormalTok{, temps, }\AttributeTok{sep =} \StringTok{","}\NormalTok{)), }\StringTok{"data/sensors.csv"}\NormalTok{)}
+
+\FunctionTok{writeLines}\NormalTok{(}\FunctionTok{c}\NormalTok{(}
+  \StringTok{"item,price,calories,supplier"}\NormalTok{,}
+  \StringTok{"Simit,}\SpecialCharTok{\textbackslash{}"}\StringTok{₺15.00}\SpecialCharTok{\textbackslash{}"}\StringTok{,280,Fırın Ltd"}\NormalTok{,}
+  \StringTok{"Ayran,}\SpecialCharTok{\textbackslash{}"}\StringTok{₺12.50}\SpecialCharTok{\textbackslash{}"}\StringTok{,75,Süt AŞ"}\NormalTok{,}
+  \StringTok{"Tost,}\SpecialCharTok{\textbackslash{}"}\StringTok{₺45.00}\SpecialCharTok{\textbackslash{}"}\StringTok{,350,Fırın Ltd"}\NormalTok{,}
+  \StringTok{"Çay,}\SpecialCharTok{\textbackslash{}"}\StringTok{₺8.75}\SpecialCharTok{\textbackslash{}"}\StringTok{,2,Çaykur"}\NormalTok{,}
+  \StringTok{"Catering tray,}\SpecialCharTok{\textbackslash{}"}\StringTok{₺1,250.00}\SpecialCharTok{\textbackslash{}"}\StringTok{,4200,Lezzet Catering"}
+\NormalTok{), }\StringTok{"data/canteen.csv"}\NormalTok{)}
+
+\FunctionTok{writeLines}\NormalTok{(}\FunctionTok{c}\NormalTok{(}
+  \StringTok{"student;midterm;final;average"}\NormalTok{,}
+  \StringTok{"Ayşe;72,5;80;76,25"}\NormalTok{,}
+  \StringTok{"Mehmet;65;70,5;67,75"}\NormalTok{,}
+  \StringTok{"Zeynep;90;88;89"}\NormalTok{,}
+  \StringTok{"Can;55,5;62;58,75"}
+\NormalTok{), }\StringTok{"data/grades\_tr.csv"}\NormalTok{)}
+
+\FunctionTok{writeLines}\NormalTok{(}\FunctionTok{c}\NormalTok{(}\StringTok{"student,present"}\NormalTok{, }\FunctionTok{paste0}\NormalTok{(}\StringTok{"S"}\NormalTok{, }\DecValTok{1}\SpecialCharTok{:}\DecValTok{8}\NormalTok{, }\StringTok{","}\NormalTok{, }\FunctionTok{c}\NormalTok{(}\StringTok{"TRUE"}\NormalTok{,}\StringTok{"TRUE"}\NormalTok{,}\StringTok{"FALSE"}\NormalTok{,}\StringTok{"TRUE"}\NormalTok{,}\StringTok{"TRUE"}\NormalTok{,}\StringTok{"TRUE"}\NormalTok{,}\StringTok{"FALSE"}\NormalTok{,}\StringTok{"TRUE"}\NormalTok{))), }\StringTok{"data/attendance{-}week1.csv"}\NormalTok{)}
+\FunctionTok{writeLines}\NormalTok{(}\FunctionTok{c}\NormalTok{(}\StringTok{"student,present"}\NormalTok{, }\FunctionTok{paste0}\NormalTok{(}\StringTok{"S"}\NormalTok{, }\DecValTok{1}\SpecialCharTok{:}\DecValTok{7}\NormalTok{, }\StringTok{","}\NormalTok{, }\FunctionTok{c}\NormalTok{(}\StringTok{"TRUE"}\NormalTok{,}\StringTok{"FALSE"}\NormalTok{,}\StringTok{"FALSE"}\NormalTok{,}\StringTok{"TRUE"}\NormalTok{,}\StringTok{"TRUE"}\NormalTok{,}\StringTok{"FALSE"}\NormalTok{,}\StringTok{"TRUE"}\NormalTok{))), }\StringTok{"data/attendance{-}week2.csv"}\NormalTok{)}
+\FunctionTok{writeLines}\NormalTok{(}\FunctionTok{c}\NormalTok{(}\StringTok{"student,present"}\NormalTok{, }\FunctionTok{paste0}\NormalTok{(}\StringTok{"S"}\NormalTok{, }\DecValTok{1}\SpecialCharTok{:}\DecValTok{9}\NormalTok{, }\StringTok{","}\NormalTok{, }\FunctionTok{c}\NormalTok{(}\StringTok{"TRUE"}\NormalTok{,}\StringTok{"TRUE"}\NormalTok{,}\StringTok{"TRUE"}\NormalTok{,}\StringTok{"TRUE"}\NormalTok{,}\StringTok{"FALSE"}\NormalTok{,}\StringTok{"TRUE"}\NormalTok{,}\StringTok{"TRUE"}\NormalTok{,}\StringTok{"TRUE"}\NormalTok{,}\StringTok{"TRUE"}\NormalTok{))), }\StringTok{"data/attendance{-}week3.csv"}\NormalTok{)}
+
+\FunctionTok{write\_xlsx}\NormalTok{(}\FunctionTok{list}\NormalTok{(}
+  \StringTok{"Section A"} \OtherTok{=} \FunctionTok{data.frame}\NormalTok{(}
+    \StringTok{"Student"} \OtherTok{=} \FunctionTok{c}\NormalTok{(}\StringTok{"Ayşe"}\NormalTok{, }\StringTok{"Mehmet"}\NormalTok{, }\StringTok{"Zeynep"}\NormalTok{, }\StringTok{"Can"}\NormalTok{, }\StringTok{"Elif"}\NormalTok{, }\StringTok{"Burak"}\NormalTok{),}
+    \StringTok{"Quiz 1 (\%)"} \OtherTok{=} \FunctionTok{c}\NormalTok{(}\DecValTok{80}\NormalTok{, }\DecValTok{65}\NormalTok{, }\DecValTok{95}\NormalTok{, }\DecValTok{50}\NormalTok{, }\DecValTok{70}\NormalTok{, }\DecValTok{85}\NormalTok{),}
+    \StringTok{"Quiz 2 (\%)"} \OtherTok{=} \FunctionTok{c}\NormalTok{(}\DecValTok{75}\NormalTok{, }\DecValTok{70}\NormalTok{, }\DecValTok{90}\NormalTok{, }\DecValTok{60}\NormalTok{, }\DecValTok{85}\NormalTok{, }\DecValTok{80}\NormalTok{),}
+    \StringTok{"Project Grade"} \OtherTok{=} \FunctionTok{c}\NormalTok{(}\StringTok{"A"}\NormalTok{, }\StringTok{"B"}\NormalTok{, }\StringTok{"A"}\NormalTok{, }\StringTok{"C"}\NormalTok{, }\StringTok{"B"}\NormalTok{, }\StringTok{"A"}\NormalTok{),}
+    \AttributeTok{check.names =} \ConstantTok{FALSE}\NormalTok{),}
+  \StringTok{"Section B"} \OtherTok{=} \FunctionTok{data.frame}\NormalTok{(}
+    \AttributeTok{student =} \FunctionTok{c}\NormalTok{(}\StringTok{"Deniz"}\NormalTok{, }\StringTok{"Selin"}\NormalTok{, }\StringTok{"Emre"}\NormalTok{, }\StringTok{"Hande"}\NormalTok{, }\StringTok{"Burcu"}\NormalTok{),}
+    \AttributeTok{quiz1 =} \FunctionTok{c}\NormalTok{(}\DecValTok{90}\NormalTok{, }\SpecialCharTok{{-}}\DecValTok{1}\NormalTok{, }\DecValTok{70}\NormalTok{, }\DecValTok{85}\NormalTok{, }\DecValTok{60}\NormalTok{),}
+    \AttributeTok{quiz2 =} \FunctionTok{c}\NormalTok{(}\DecValTok{85}\NormalTok{, }\DecValTok{75}\NormalTok{, }\SpecialCharTok{{-}}\DecValTok{1}\NormalTok{, }\DecValTok{95}\NormalTok{, }\DecValTok{65}\NormalTok{),}
+    \AttributeTok{project =} \FunctionTok{c}\NormalTok{(}\StringTok{"A"}\NormalTok{, }\StringTok{"B"}\NormalTok{, }\StringTok{"B"}\NormalTok{, }\StringTok{"A"}\NormalTok{, }\StringTok{"C"}\NormalTok{)),}
+  \StringTok{"Notes"} \OtherTok{=} \FunctionTok{data.frame}\NormalTok{(}\AttributeTok{note =} \StringTok{"Quiz scores are percentages. A score of {-}1 means the student was absent."}\NormalTok{)}
+\NormalTok{), }\StringTok{"data/lab.xlsx"}\NormalTok{)}
+
+\FunctionTok{list.files}\NormalTok{(}\StringTok{"data"}\NormalTok{)}
+\end{Highlighting}
+\end{Shaded}
+
+\begin{verbatim}
+##  [1] "attendance-week1.csv" "attendance-week2.csv" "attendance-week3.csv"
+##  [4] "bake-sale.xlsx"       "canteen.csv"          "grades_tr.csv"       
+##  [7] "lab.xlsx"             "penguins.xlsx"        "sensors.csv"         
+## [10] "students.csv"         "students.xlsx"        "survey.csv"
+\end{verbatim}
+
+\begin{center}\rule{0.5\linewidth}{0.5pt}\end{center}
+
+\section{Part A -- Reading and Cleaning a CSV File (8
+min)}\label{part-a-reading-and-cleaning-a-csv-file-8-min}
+
+\texttt{data/survey.csv} holds the answers to a short class survey:
+student number, name, department, GPA, cups of coffee per day, and
+commute time.
+
+\textbf{A1.} Read the file into an object called \texttt{survey}. From
+the message R prints and the output:
+
+\begin{itemize}
+\tightlist
+\item
+  How many rows and columns are there?
+\item
+  Which columns were read as \textbf{text} but should be
+  \textbf{numbers}? Look at the values and explain why each one became
+  text.
+\end{itemize}
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\CommentTok{\# Your code here}
+\NormalTok{survey }\OtherTok{\textless{}{-}} \FunctionTok{read\_csv}\NormalTok{(}\StringTok{"data/survey.csv"}\NormalTok{)}
+\end{Highlighting}
+\end{Shaded}
+
+\begin{verbatim}
+## Rows: 10 Columns: 6
+## -- Column specification --------------------------------------------------------
+## Delimiter: ","
+## chr (5): Name Surname, Dept., GPA, Daily Coffee, Commute Time
+## dbl (1): Student No
+## 
+## i Use `spec()` to retrieve the full column specification for this data.
+## i Specify the column types or set `show_col_types = FALSE` to quiet this message.
+\end{verbatim}
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\FunctionTok{dim}\NormalTok{(survey)}
+\end{Highlighting}
+\end{Shaded}
+
+\begin{verbatim}
+## [1] 10  6
+\end{verbatim}
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\CommentTok{\# Answer: Row: 10, columns: 6}
+\end{Highlighting}
+\end{Shaded}
+
+\textbf{A2.} In this survey, people wrote missing answers as \texttt{-}
+or \texttt{?}, and some cells are simply empty. Read the file again so
+that \textbf{all three} are recognised as missing.
+
+Which column became numeric now? Which one is \textbf{still} text, and
+why?
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\CommentTok{\# Your code here}
+
+
+\CommentTok{\# Answer:}
+\end{Highlighting}
+\end{Shaded}
+
+\textbf{A3.} Starting from your result in A2, write \textbf{one
+pipeline} that:
+
+\begin{enumerate}
+\def\labelenumi{\arabic{enumi}.}
+\tightlist
+\item
+  turns all column names into lowercase snake\_case \textbf{in one step}
+\item
+  makes the department a \textbf{factor}
+\item
+  fixes the coffee column: replace the written answer with the right
+  digit, then turn the column into numbers
+\item
+  turns the commute time into \textbf{numbers} (minutes), dropping the
+  word ``min''
+\end{enumerate}
+
+Save the result as \texttt{survey\_clean} and check that every column
+has the type you expect.
+
+\begin{quote}
+\emph{Hint:} Both the coffee column and the commute column can be turned
+into numbers with the same function from the lecture.
+\end{quote}
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\CommentTok{\# Your code here}
+\end{Highlighting}
+\end{Shaded}
+
+\textbf{A4.} Use \texttt{survey\_clean} to find the \textbf{average
+commute time} for each department. Which department travels the longest?
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\CommentTok{\# Your code here}
+
+
+\CommentTok{\# Answer:}
+\end{Highlighting}
+\end{Shaded}
+
+\begin{center}\rule{0.5\linewidth}{0.5pt}\end{center}
+
+\section{Part B -- Controlling Column Types (7
+min)}\label{part-b-controlling-column-types-7-min}
+
+\textbf{B1. Predict:} The code below reads CSV text written directly in
+the chunk. Before running it, write the type (\texttt{lgl},
+\texttt{dbl}, \texttt{date}, or \texttt{chr}) you expect for each of the
+five columns.
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\CommentTok{\# Prediction:}
+\CommentTok{\#   passed:}
+\CommentTok{\#   score:}
+\CommentTok{\#   exam\_date:}
+\CommentTok{\#   quiz\_date:}
+\CommentTok{\#   room:}
+
+\FunctionTok{read\_csv}\NormalTok{(}\StringTok{"}
+\StringTok{  passed,score,exam\_date,quiz\_date,room}
+\StringTok{  T,85,2026{-}11{-}10,10.11.2026,B101}
+\StringTok{  FALSE,72.5,2026{-}11{-}12,12.11.2026,B102}
+\StringTok{  true,Inf,2026{-}11{-}17,17.11.2026,101}
+\StringTok{"}\NormalTok{)}
+\end{Highlighting}
+\end{Shaded}
+
+\begin{verbatim}
+## Warning: The `file` argument of `read_csv()` should use `I()` for literal data as of
+## readr 2.2.0.
+##   
+##   # Bad (for example):
+##   read_csv("x,y\n1,2")
+##   
+##   # Good:
+##   read_csv(I("x,y\n1,2"))
+## This warning is displayed once per session.
+## Call `lifecycle::last_lifecycle_warnings()` to see where this warning was
+## generated.
+\end{verbatim}
+
+\begin{verbatim}
+## Rows: 3 Columns: 5
+## -- Column specification --------------------------------------------------------
+## Delimiter: ","
+## chr  (2): quiz_date, room
+## dbl  (1): score
+## lgl  (1): passed
+## date (1): exam_date
+## 
+## i Use `spec()` to retrieve the full column specification for this data.
+## i Specify the column types or set `show_col_types = FALSE` to quiet this message.
+\end{verbatim}
+
+\begin{verbatim}
+## # A tibble: 3 x 5
+##   passed score exam_date  quiz_date  room 
+##   <lgl>  <dbl> <date>     <chr>      <chr>
+## 1 TRUE    85   2026-11-10 10.11.2026 B101 
+## 2 FALSE   72.5 2026-11-12 12.11.2026 B102 
+## 3 TRUE   Inf   2026-11-17 17.11.2026 101
+\end{verbatim}
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\CommentTok{\# Answer (any surprises? why is quiz\_date not a date?):}
+\end{Highlighting}
+\end{Shaded}
+
+\textbf{B2.} \texttt{data/sensors.csv} holds 48 hourly temperature
+readings from a lab sensor. Follow the four-step workflow from the
+lecture:
+
+\begin{enumerate}
+\def\labelenumi{\arabic{enumi}.}
+\tightlist
+\item
+  Read the file and look at the type of \texttt{temp\_c}.
+\item
+  Read it again, \textbf{forcing} \texttt{temp\_c} to be a real number.
+\item
+  Ask R \textbf{where} the reading failed. In which rows, and what value
+  was found?
+\item
+  Fix the cause and read the file correctly.
+\end{enumerate}
+
+Then find the \textbf{highest} temperature and the hour(s) when it was
+measured.
+
+\begin{quote}
+\emph{Hint:} The row numbers in the report count the header line too.
+\end{quote}
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\CommentTok{\# Your code here}
+
+
+\CommentTok{\# Answer:}
+\end{Highlighting}
+\end{Shaded}
+
+\textbf{B3.} \texttt{data/canteen.csv} lists items sold at the campus
+canteen. Read it so that, \textbf{in the same command}:
+
+\begin{itemize}
+\tightlist
+\item
+  \texttt{price} becomes a number (the \texttt{₺} sign and the thousands
+  separator are dropped)
+\item
+  \texttt{calories} becomes an \textbf{integer}
+\item
+  the \texttt{supplier} column is \textbf{not included} at all
+\end{itemize}
+
+Which item is the most expensive?
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\CommentTok{\# Your code here}
+
+
+\CommentTok{\# Answer:}
+\end{Highlighting}
+\end{Shaded}
+
+\begin{center}\rule{0.5\linewidth}{0.5pt}\end{center}
+
+\section{Part C -- Other Delimiters and Multiple Files (5
+min)}\label{part-c-other-delimiters-and-multiple-files-5-min}
+
+\textbf{C1. Predict:} \texttt{data/grades\_tr.csv} was exported from
+Excel on a computer set to \textbf{Turkish}. Open it in RStudio's Files
+pane (click the file → \emph{View File}) and look inside.
+
+What will happen if you read it as an ordinary CSV file? Try it. Then
+read it with the right function and calculate the \textbf{class average}
+of the \texttt{average} column.
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\CommentTok{\# Prediction:}
+
+\CommentTok{\# Your code here}
+
+
+\CommentTok{\# Answer:}
+\end{Highlighting}
+\end{Shaded}
+
+\textbf{C2.} Attendance was recorded in a separate file each week:
+\texttt{attendance-week1.csv}, \texttt{attendance-week2.csv}, and
+\texttt{attendance-week3.csv}, all in the \texttt{data} folder.
+
+\begin{enumerate}
+\def\labelenumi{\arabic{enumi}.}
+\tightlist
+\item
+  Read all three files with \textbf{one} command into a single tibble,
+  with a column that records which file each row came from.
+\item
+  How many rows are there in total?
+\item
+  For each file, find the number of students and the \textbf{attendance
+  rate} (the share who were present). Which week had the lowest
+  attendance?
+\end{enumerate}
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\CommentTok{\# Your code here}
+
+
+\CommentTok{\# Answer:}
+\end{Highlighting}
+\end{Shaded}
+
+\begin{center}\rule{0.5\linewidth}{0.5pt}\end{center}
+
+\section{Part D -- Writing Files (4
+min)}\label{part-d-writing-files-4-min}
+
+\textbf{D1.} Save \texttt{survey\_clean} from A3 twice into the
+\texttt{data} folder, \textbf{without} overwriting the original
+\texttt{survey.csv}:
+
+\begin{itemize}
+\tightlist
+\item
+  once as a \textbf{CSV} file called \texttt{survey\_clean.csv}
+\item
+  once in \textbf{R's own format}, as \texttt{survey\_clean.rds}
+\end{itemize}
+
+\textbf{Predict:} read both files back in. What type will the
+\texttt{dept} column have in each one? Run it and check.
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\CommentTok{\# Prediction:}
+
+\CommentTok{\# Your code here}
+
+
+\CommentTok{\# Answer (why are they different?):}
+\end{Highlighting}
+\end{Shaded}
+
+\begin{center}\rule{0.5\linewidth}{0.5pt}\end{center}
+
+\section{Part E -- Excel Workbooks (6
+min)}\label{part-e-excel-workbooks-6-min}
+
+\texttt{data/lab.xlsx} holds the lab grades of two sections.
+
+\textbf{E1.} List the names of all the sheets in the workbook. Then read
+the \textbf{Section A} sheet so that the columns are called
+\texttt{student}, \texttt{quiz1}, \texttt{quiz2}, and \texttt{project},
+and the original header row is \textbf{not} read as a student.
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\CommentTok{\# Your code here}
+\end{Highlighting}
+\end{Shaded}
+
+\textbf{E2.} Read the \textbf{Section B} sheet and calculate the average
+of \texttt{quiz1} and \texttt{quiz2}.
+
+Now read the \textbf{Notes} sheet. What did you miss? Read Section B
+again correctly, and calculate the two averages again. How much did they
+change?
+
+\begin{quote}
+\emph{Hint:} The column types look fine this time, so R will not warn
+you. That is what makes this mistake dangerous.
+\end{quote}
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\CommentTok{\# Your code here}
+
+
+\CommentTok{\# Answer:}
+\end{Highlighting}
+\end{Shaded}
+
+\textbf{E3.} Read \textbf{only the quiz scores} of the \textbf{first
+five students} of Section A, directly from the cells of the sheet: no
+names and no project grades. Name the two columns \texttt{quiz1} and
+\texttt{quiz2}.
+
+\begin{quote}
+\emph{Hint:} In the sheet, the quiz scores are in columns B and C, and
+the first student is in row 2.
+\end{quote}
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\CommentTok{\# Your code here}
+\end{Highlighting}
+\end{Shaded}
+
+\begin{center}\rule{0.5\linewidth}{0.5pt}\end{center}
+
+\subsection{Bonus -- If You Finish
+Early}\label{bonus-if-you-finish-early}
+
+Stack the correctly read Section A and Section B into \textbf{one}
+tibble, with a new column \texttt{section} that says \texttt{"A"} or
+\texttt{"B"}. Calculate the number of students and the average of both
+quizzes for each section, and save this summary as an \textbf{Excel}
+file called \texttt{data/lab\_summary.xlsx}. Read it back to check.
+
+\begin{quote}
+\emph{Hint:} Add the \texttt{section} column to each tibble before
+stacking them.
+\end{quote}
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\CommentTok{\# Your code here}
+\end{Highlighting}
+\end{Shaded}
+
+\begin{center}\rule{0.5\linewidth}{0.5pt}\end{center}
+
+\subsection{Before you leave}\label{before-you-leave}
+
+\begin{enumerate}
+\def\labelenumi{\arabic{enumi}.}
+\tightlist
+\item
+  Make sure every \textbf{Predict} and \textbf{Answer} line is filled
+  in.
+\item
+  Click \textbf{Knit} and check that the HTML file shows your code and
+  output for every question.
+\item
+  Save both the \texttt{.Rmd} and the knitted \texttt{.html} file.
+\end{enumerate}
+
+\end{document}
